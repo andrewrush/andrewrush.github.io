@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мягкое тело со случайными препятствиями (вдохновлено Gish)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            font-size: 32px;
+            text-shadow: 0 0 10px #00eeff, 0 0 20px #0077ff;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        
+        .subtitle {
+            font-size: 18px;
+            max-width: 800px;
+            margin: 0 auto 15px;
+            color: #ccc;
+        }
+
+        .inspired {
+            font-size: 14px;
+            max-width: 800px;
+            margin: -8px auto 0;
+            color: #9fb3c8;
+        }
+        
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .game-section {
+            flex: 3;
+            min-width: 500px;
+            position: relative;
+        }
+        
+        #gameCanvas {
+            background: #0d1b2a;
+            display: block;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 100, 255, 0.2);
+            width: 100%;
+            height: 500px;
+        }
+        
+        .ui-section {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .panel {
+            background: rgba(0, 30, 60, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(100, 200, 255, 0.3);
+        }
+        
+        .panel-title {
+            margin-bottom: 15px;
+            color: #4fc3f7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .control-row {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+        }
+        
+        .checkbox-label {
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        
+        .key {
+            display: inline-block;
+            padding: 3px 10px;
+            background: rgba(0, 30, 60, 0.7);
+            border: 1px solid #1e88e5;
+            border-radius: 4px;
+            min-width: 30px;
+            text-align: center;
+            font-weight: bold;
+            color: #4fc3f7;
+        }
+        
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .stat-box {
+            background: rgba(0, 30, 60, 0.5);
+            border-radius: 8px;
+            padding: 10px;
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+            border: 1px solid rgba(100, 200, 255, 0.3);
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #4fc3f7;
+            margin-top: 5px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 15px;
+            color: #aaa;
+            font-size: 14px;
+            background: rgba(0, 0, 0, 0.3);
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .mode-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: rgba(0, 100, 180, 0.5);
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: 1px solid rgba(100, 200, 255, 0.3);
+        }
+        
+        .mode-btn.active {
+            background: linear-gradient(45deg, #2196f3, #21cbf3);
+            box-shadow: 0 0 10px rgba(33, 150, 243, 0.5);
+        }
+        
+        .mode-btn:hover {
+            background: rgba(0, 150, 230, 0.7);
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            background: rgba(0, 100, 180, 0.5);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: 1px solid rgba(100, 200, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background: rgba(0, 150, 230, 0.7);
+        }
+        
+        .btn-ai {
+            background: linear-gradient(45deg, #ff9800, #ff5722);
+        }
+        
+        .ai-status {
+            padding: 10px;
+            border-radius: 5px;
+            background: rgba(255, 152, 0, 0.2);
+            border: 1px solid rgba(255, 152, 0, 0.5);
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .progress-container {
+            width: 100%;
+            background: rgba(0, 30, 60, 0.5);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: linear-gradient(90deg, #4fc3f7, #2196f3);
+            border-radius: 5px;
+            transition: width 0.3s;
+        }
+        
+        .learning-progress {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .game-section, .ui-section {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Мягкое тело со случайными препятствиями</h1>
+        <p class="subtitle">При каждом запуске генерируются новые препятствия</p>
+        <p class="inspired">Вдохновлено игрой Gish · собственная реализация, не связанная с правообладателями</p>
+    </div>
+    
+    <div class="container">
+        <div class="game-section">
+            <canvas id="gameCanvas"></canvas>
+            
+            <div class="panel" style="margin-top: 15px;">
+                <!--<h3 class="panel-title">Управление</h3>-->
+                <div class="mode-buttons">
+                    <!--<button id="modeNormal" class="mode-btn active">Ручное</button>-->
+                    <!--<button id="modeAI" class="mode-btn btn-ai">ИИ</button>-->
+                </div>
+                <div id="aiStatus" class="ai-status">
+                    <div>Режим ИИ: <span id="aiAction">Активен</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="ui-section">
+            <div class="panel">
+                <h3 class="panel-title">Управление телом</h3>
+                <div class="control-row">
+                    <span class="key">W</span>
+                    <span class="key">A</span>
+                    <span class="key">S</span>
+                    <span class="key">D</span>
+                    <span style="margin-left: 10px;">- Перемещение</span>
+                </div>
+                <div class="control-row">
+                    <span class="key">SPACE</span>
+                    <span style="margin-left: 10px;">- Прыжок</span>
+                </div>
+                <div class="control-row">
+                    <span class="key">SHIFT</span>
+                    <span style="margin-left: 10px;">- Прилипание</span>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h3 class="panel-title">Статистика</h3>
+                <div class="stats">
+                    <div class="stat-box">
+                        <div>Цели</div>
+                        <div class="stat-value" id="goalsValue">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div>Коллизии</div>
+                        <div class="stat-value" id="collisionCount">0</div>
+                    </div>
+                </div>
+                <button id="restartBtn" class="btn" style="margin-top: 10px; background: #4CAF50;">Новый уровень</button>
+            </div>
+            
+            <div class="panel">
+                <h3 class="panel-title">Система ИИ</h3>
+                <div class="control-row">
+                    <input type="checkbox" id="enableAI" checked>
+                    <label for="enableAI" class="checkbox-label">Активен</label>
+                </div>
+                <p style="margin-top: 10px;">После каждого запуска генерируются новые препятствия</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <div>Случайная генерация препятствий</div>
+        <div>При каждом запуске новый уровень</div>
+        <div>Вдохновлено игрой Gish · собственная реализация, не связанная с правообладателями</div>
+    </div>
+
+    <script>
+        // Основные константы
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = 500;
+        
+        // Элементы UI
+        const enableAICheckbox = document.getElementById('enableAI');
+        const aiStatusEl = document.getElementById('aiStatus');
+        const aiActionEl = document.getElementById('aiAction');
+        const goalsValueEl = document.getElementById('goalsValue');
+        const collisionCountEl = document.getElementById('collisionCount');
+        const restartBtn = document.getElementById('restartBtn');
+        
+        // Инициализация состояний
+        let aiMode = true;
+        let goalsCount = 0;
+        let collisionCount = 0;
+        
+        // Класс для частиц
+        class Particle {
+            constructor(x, y, radius) {
+                this.x = x;
+                this.y = y;
+                this.radius = radius;
+                this.oldX = x;
+                this.oldY = y;
+                this.vx = 0;
+                this.vy = 0;
+                this.pinned = false;
+                this.sticky = false;
+                this.stuckTo = null;
+            }
+            
+            update(dt, gravity) {
+                if (this.pinned) return;
+                
+                // Физика частицы
+                this.vx = (this.x - this.oldX) * 0.99;
+                this.vy = (this.y - this.oldY) * 0.99;
+                
+                this.oldX = this.x;
+                this.oldY = this.y;
+                
+                this.x += this.vx;
+                this.y += this.vy + gravity;
+                
+                // Границы мира
+                if (this.x < this.radius) {
+                    this.x = this.radius;
+                    this.oldX = this.x + this.vx * 0.8;
+                }
+                
+                if (this.x > canvas.width - this.radius) {
+                    this.x = canvas.width - this.radius;
+                    this.oldX = this.x + this.vx * 0.8;
+                }
+                
+                if (this.y > canvas.height - 50 - this.radius) {
+                    this.y = canvas.height - 50 - this.radius;
+                    this.oldY = this.y + this.vy * 0.8;
+                }
+                
+                if (this.y < this.radius) {
+                    this.y = this.radius;
+                    this.oldY = this.y + this.vy * 0.8;
+                }
+            }
+            
+            addForce(fx, fy) {
+                this.x += fx;
+                this.y += fy;
+            }
+            
+            draw(ctx) {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.sticky ? '#FF5722' : '#4FC3F7';
+                ctx.fill();
+                ctx.closePath();
+            }
+        }
+        
+        // Класс для пружин
+        class Spring {
+            constructor(p1, p2, length, stiffness) {
+                this.p1 = p1;
+                this.p2 = p2;
+                this.length = length || Math.hypot(p1.x - p2.x, p1.y - p2.y);
+                this.stiffness = stiffness || 0.2;
+            }
+            
+            update() {
+                const dx = this.p1.x - this.p2.x;
+                const dy = this.p1.y - this.p2.y;
+                const distance = Math.hypot(dx, dy);
+                const diff = this.length - distance;
+                const percent = diff / distance / 2;
+                
+                const offsetX = dx * percent * this.stiffness;
+                const offsetY = dy * percent * this.stiffness;
+                
+                if (!this.p1.pinned) {
+                    this.p1.x += offsetX;
+                    this.p1.y += offsetY;
+                }
+                
+                if (!this.p2.pinned) {
+                    this.p2.x -= offsetX;
+                    this.p2.y -= offsetY;
+                }
+            }
+            
+            draw(ctx) {
+                ctx.beginPath();
+                ctx.moveTo(this.p1.x, this.p1.y);
+                ctx.lineTo(this.p2.x, this.p2.y);
+                ctx.strokeStyle = `rgba(79, 195, 247, 0.7)`;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.closePath();
+            }
+        }
+        
+        // Класс мягкого тела
+        class SoftBody {
+            constructor(x, y, radius, particlesCount = 8) {
+                this.x = x;
+                this.y = y;
+                this.radius = radius;
+                this.particlesCount = particlesCount;
+                this.particles = [];
+                this.springs = [];
+                this.stickyMode = false;
+                this.createBody();
+            }
+            
+            createBody() {
+                // Создание частиц по кругу
+                for (let i = 0; i < this.particlesCount; i++) {
+                    const angle = (i / this.particlesCount) * Math.PI * 2;
+                    const px = this.x + Math.cos(angle) * this.radius;
+                    const py = this.y + Math.sin(angle) * this.radius;
+                    this.particles.push(new Particle(px, py, 6));
+                }
+                
+                // Соединение частиц
+                for (let i = 0; i < this.particlesCount; i++) {
+                    this.springs.push(new Spring(
+                        this.particles[i], 
+                        this.particles[(i+1) % this.particlesCount],
+                        this.radius * 1.2
+                    ));
+                    
+                    if (i % 2 === 0) {
+                        this.springs.push(new Spring(
+                            this.particles[i], 
+                            this.particles[(i+2) % this.particlesCount],
+                            this.radius * 1.8
+                        ));
+                    }
+                }
+                
+                // Центральная частица
+                this.centerParticle = new Particle(this.x, this.y, 4);
+                this.particles.push(this.centerParticle);
+                
+                for (let i = 0; i < this.particlesCount; i++) {
+                    this.springs.push(new Spring(
+                        this.particles[i],
+                        this.centerParticle,
+                        this.radius
+                    ));
+                }
+            }
+            
+            update(dt, gravity) {
+                // Обновление частиц
+                this.particles.forEach(particle => {
+                    particle.update(dt, gravity);
+                });
+                
+                // Обновление пружин
+                for (let i = 0; i < 3; i++) {
+                    this.springs.forEach(spring => {
+                        spring.update();
+                    });
+                }
+                
+                // Обработка столкновений
+                this.handleCollisions();
+            }
+            
+            handleCollisions() {
+                this.particles.forEach(particle => {
+                    // Столкновение с землей
+                    if (particle.y + particle.radius > canvas.height - 50) {
+                        particle.y = canvas.height - 50 - particle.radius;
+                        particle.oldX = particle.x + (particle.x - particle.oldX) * 0.8;
+                    }
+                    
+                    // Столкновение с препятствиями
+                    obstacles.forEach(obstacle => {
+                        // Проверяем столкновение
+                        const dx = Math.abs(particle.x - obstacle.x - obstacle.width/2);
+                        const dy = Math.abs(particle.y - obstacle.y - obstacle.height/2);
+                        
+                        if (dx <= (obstacle.width/2 + particle.radius) && 
+                            dy <= (obstacle.height/2 + particle.radius)) {
+                            
+                            // Регистрируем столкновение
+                            collisionCount++;
+                            collisionCountEl.textContent = collisionCount;
+                            
+                            // Определяем сторону столкновения
+                            let overlapX = obstacle.width/2 + particle.radius - dx;
+                            let overlapY = obstacle.height/2 + particle.radius - dy;
+                            
+                            // Реакция на столкновение
+                            if (overlapX < overlapY) {
+                                if (particle.x < obstacle.x + obstacle.width/2) {
+                                    particle.x -= overlapX;
+                                } else {
+                                    particle.x += overlapX;
+                                }
+                            } else {
+                                if (particle.y < obstacle.y + obstacle.height/2) {
+                                    particle.y -= overlapY;
+                                } else {
+                                    particle.y += overlapY;
+                                }
+                            }
+                        }
+                    });
+                });
+            }
+            
+            draw(ctx) {
+                // Отрисовка пружин
+                this.springs.forEach(spring => {
+                    spring.draw(ctx);
+                });
+                
+                // Отрисовка тела
+                ctx.beginPath();
+                ctx.moveTo(this.particles[0].x, this.particles[0].y);
+                
+                for (let i = 1; i < this.particlesCount; i++) {
+                    ctx.lineTo(this.particles[i].x, this.particles[i].y);
+                }
+                
+                ctx.closePath();
+                ctx.fillStyle = aiMode ? 'rgba(255, 152, 0, 0.4)' : 'rgba(79, 195, 247, 0.4)';
+                ctx.fill();
+                
+                // Отрисовка частиц
+                this.particles.forEach(particle => {
+                    particle.draw(ctx);
+                });
+            }
+            
+            move(direction) {
+                const forceX = direction.x * 0.8;
+                const forceY = direction.y * 0.8;
+                
+                for (let i = 0; i < this.particlesCount; i++) {
+                    this.particles[i].addForce(forceX, forceY);
+                }
+            }
+            
+            jump() {
+                for (let i = 0; i < this.particlesCount; i++) {
+                    this.particles[i].addForce(0, -15);
+                }
+            }
+            
+            enableStickyMode() {
+                this.stickyMode = true;
+                this.particles.slice(0, this.particlesCount).forEach(particle => {
+                    particle.sticky = false;
+                });
+            }
+            
+            disableStickyMode() {
+                this.stickyMode = false;
+                this.particles.forEach(particle => {
+                    particle.sticky = false;
+                    particle.stuckTo = null;
+                });
+            }
+            
+            // ИИ движение к цели
+            aiMove(target) {
+                // Рассчитываем вектор к цели
+                const dx = target.x - this.centerParticle.x;
+                const dy = target.y - this.centerParticle.y;
+                const distance = Math.hypot(dx, dy);
+                
+                // Если цель достигнута
+                if (distance < 30) {
+                    goalsCount++;
+                    goalsValueEl.textContent = goalsCount;
+                    return true; // Цель достигнута
+                }
+                
+                // Нормализуем вектор
+                const dirX = dx / distance;
+                const dirY = dy / distance;
+                
+                // Двигаем тело в направлении цели
+                this.move({x: dirX * 0.5, y: dirY * 0.3});
+                
+                // Обновляем статус ИИ
+                aiActionEl.textContent = `Движение к цели: ${Math.round(distance)}px`;
+                
+                // Иногда совершаем прыжок
+                if (Math.random() > 0.98) {
+                    this.jump();
+                    aiActionEl.textContent = "Прыжок к цели!";
+                }
+                
+                return false;
+            }
+        }
+        
+        // Класс цели (зеленый круг)
+        class Goal {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.radius = 20;
+                this.color = '#4CAF50';
+            }
+            
+            draw(ctx) {
+                // Основной круг
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.closePath();
+                
+                // Внутренний круг
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius * 0.6, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.fill();
+                
+                // Анимация пульсации
+                const pulse = Math.sin(Date.now() / 200) * 3;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius + pulse, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+        }
+        
+        // Класс препятствия
+        class Obstacle {
+            constructor(x, y, width, height) {
+                this.x = x;
+                this.y = y;
+                this.width = width;
+                this.height = height;
+                this.color = '#E91E63';
+            }
+            
+            draw(ctx) {
+                // Основной прямоугольник
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                // Текстура препятствия
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(this.x + 2, this.y + 2, this.width - 4, this.height - 4);
+            }
+        }
+        
+        // ФУНКЦИЯ ГЕНЕРАЦИИ СЛУЧАЙНЫХ ПРЕПЯТСТВИЙ
+        function createRandomObstacles() {
+            const obstacles = [];
+            const obstacleCount = 5 + Math.floor(Math.random() * 6); // 5-10 препятствий
+            
+            for (let i = 0; i < obstacleCount; i++) {
+                const width = 40 + Math.random() * 80; // Ширина от 40 до 120
+                const height = 40 + Math.random() * 80; // Высота от 40 до 120
+                
+                // Случайная позиция с учетом границ
+                const x = 30 + Math.random() * (canvas.width - width - 60);
+                const y = 50 + Math.random() * (canvas.height - height - 100);
+                
+                obstacles.push(new Obstacle(x, y, width, height));
+            }
+            
+            return obstacles;
+        }
+        
+        // Функция для проверки, находится ли точка внутри препятствия
+        function isPointInObstacle(x, y, obstacle) {
+            return x >= obstacle.x && 
+                   x <= obstacle.x + obstacle.width && 
+                   y >= obstacle.y && 
+                   y <= obstacle.y + obstacle.height;
+        }
+        
+        // Улучшенное создание цели в свободном месте
+        function createRandomGoal() {
+            const goalRadius = 20;
+            let goal;
+            let validPosition = false;
+            let attempts = 0;
+            const maxAttempts = 50; // Максимальное количество попыток
+            
+            while (!validPosition && attempts < maxAttempts) {
+                attempts++;
+                // Случайные координаты, избегая краев
+                const x = 50 + Math.random() * (canvas.width - 100);
+                const y = 50 + Math.random() * (canvas.height - 150);
+                goal = new Goal(x, y);
+                
+                // Проверяем, не пересекается ли цель с препятствиями
+                validPosition = true;
+                for (const obstacle of obstacles) {
+                    // Проверяем 4 точки по краям цели
+                    const points = [
+                        [x, y], // центр
+                        [x - goalRadius, y], // лево
+                        [x + goalRadius, y], // право
+                        [x, y - goalRadius], // верх
+                        [x, y + goalRadius], // низ
+                    ];
+                    
+                    // Проверяем все точки
+                    for (const point of points) {
+                        if (isPointInObstacle(point[0], point[1], obstacle)) {
+                            validPosition = false;
+                            break;
+                        }
+                    }
+                    
+                    // Если позиция невалидна, прерываем проверку
+                    if (!validPosition) break;
+                }
+            }
+            
+            // Если не нашли подходящего места, размещаем в центре
+            if (!validPosition) {
+                goal = new Goal(canvas.width / 2, canvas.height / 3);
+            }
+            
+            return goal;
+        }
+        
+        // Отрисовка мира
+        function drawWorld() {
+            // Фон
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#0c2461');
+            gradient.addColorStop(1, '#1e3799');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Земля
+            ctx.fillStyle = '#2E7D32';
+            ctx.fillRect(0, canvas.height - 50, canvas.width, 50);
+            
+            // Текстура земли
+            for (let i = 0; i < canvas.width; i += 20) {
+                ctx.beginPath();
+                ctx.moveTo(i, canvas.height - 40);
+                ctx.lineTo(i + 10, canvas.height - 50);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+        }
+        
+        // Инициализация объектов
+        let blob;
+        let obstacles;
+        let currentGoal;
+        
+        function initGame() {
+            blob = new SoftBody(canvas.width / 2, canvas.height / 2, 35, 8);
+            obstacles = createRandomObstacles(); // Генерация случайных препятствий
+            currentGoal = createRandomGoal();
+            collisionCount = 0;
+            goalsCount = 0;
+            collisionCountEl.textContent = '0';
+            goalsValueEl.textContent = '0';
+        }
+        
+        // Переменные управления
+        const keys = {};
+        
+        // Обработчики событий
+        window.addEventListener('keydown', e => {
+            keys[e.key.toLowerCase()] = true;
+        });
+        
+        window.addEventListener('keyup', e => {
+            keys[e.key.toLowerCase()] = false;
+        });
+        
+        // Кнопка перезапуска
+        restartBtn.addEventListener('click', initGame);
+        
+        // Активация ИИ режима
+        enableAICheckbox.addEventListener('change', function() {
+            aiMode = this.checked;
+            aiStatusEl.style.display = aiMode ? 'block' : 'none';
+        });
+        
+        // Игровой цикл
+        function gameLoop() {
+            // Очистка холста
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Отрисовка мира
+            drawWorld();
+            
+            // Отрисовка препятствий
+            obstacles.forEach(obstacle => {
+                obstacle.draw(ctx);
+            });
+            
+            // Отрисовка цели
+            currentGoal.draw(ctx);
+            
+            // Управление
+            const direction = {x: 0, y: 0};
+            
+            if (!aiMode) {
+                if (keys['w'] || keys['arrowup']) direction.y = -1;
+                if (keys['s'] || keys['arrowdown']) direction.y = 1;
+                if (keys['a'] || keys['arrowleft']) direction.x = -1;
+                if (keys['d'] || keys['arrowright']) direction.x = 1;
+                
+                if (direction.x !== 0 || direction.y !== 0) {
+                    blob.move(direction);
+                }
+                
+                if (keys[' '] || keys['spacebar']) {
+                    blob.jump();
+                }
+                
+                if (keys['shift']) {
+                    blob.enableStickyMode();
+                } else {
+                    blob.disableStickyMode();
+                }
+            } 
+            // Режим ИИ
+            else {
+                if (blob.aiMove(currentGoal)) {
+                    // Цель достигнута, создаем новую
+                    currentGoal = createRandomGoal();
+                }
+            }
+            
+            // Обновление и отрисовка тела
+            blob.update(1, 0.5);
+            blob.draw(ctx);
+            
+            // Следующий кадр
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Инициализация игры
+        initGame();
+        
+        // Запуск игры
+        gameLoop();
+        
+        // Обработка ресайза
+        window.addEventListener('resize', () => {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = 500;
+            initGame();
+        });
+    </script>
+</body>
+</html>

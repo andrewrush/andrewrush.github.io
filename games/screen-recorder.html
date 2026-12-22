@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Запись экрана со звуком</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .controls {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background: #4CAF50;
+            color: white;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+        video {
+            width: 80%;
+            max-width: 800px;
+            height: auto;
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            background: #000;
+        }
+        .feedback {
+            color: #666;
+            margin: 10px;
+        }
+        #downloadSection {
+            margin-top: 20px;
+            text-align: center;
+        }
+        a.download {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #2196F3;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        a.download:hover {
+            background: #0b7dda;
+        }
+    </style>
+</head>
+<body>
+    <h2>Запись экрана и звука</h2>
+    
+    <div class="controls">
+        <button id="startBtn">Начать запись</button>
+        <button id="stopBtn" disabled>Остановить</button>
+    </div>
+    
+    <video id="preview" autoplay muted playsinline></video>
+    
+    <div class="feedback" id="status">Статус: готов к записи</div>
+    
+    <div id="downloadSection" style="display: none;">
+        <p>Запись завершена. Предпросмотр:</p>
+        <video id="playback" controls></video>
+        <p><a id="downloadLink" class="download">Скачать запись (WEBM)</a></p>
+        <p>Для конвертации в MP3 используйте внешние инструменты</p>
+    </div>
+
+    <script>
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let mediaStream = null;
+
+        // Обновление статуса
+        function updateStatus(message) {
+            document.getElementById('status').textContent = `Статус: ${message}`;
+        }
+
+        // Начало записи
+        async function startRecording() {
+            try {
+                // Запрос доступа к экрану и аудио
+                mediaStream = await navigator.mediaDevices.getDisplayMedia({
+                    video: {
+                        mediaSource: 'screen',
+                        width: { ideal: 1920 },
+                        height: { ideal: 1080 }
+                    },
+                    audio: true
+                });
+                
+                // Настройка превью
+                const preview = document.getElementById('preview');
+                preview.srcObject = mediaStream;
+                await preview.play().catch(e => {
+                    console.error('Ошибка воспроизведения:', e);
+                    updateStatus('Ошибка превью');
+                });
+                
+                // Настройка MediaRecorder
+                const options = {
+                    mimeType: 'video/webm;codecs=vp9,opus',
+                    audioBitsPerSecond: 128000,
+                    videoBitsPerSecond: 2500000
+                };
+                
+                recordedChunks = [];
+                mediaRecorder = new MediaRecorder(mediaStream, options);
+                
+                // Обработка данных
+                mediaRecorder.ondataavailable = event => {
+                    if (event.data.size > 0) {
+                        recordedChunks.push(event.data);
+                    }
+                };
+                
+                // Завершение записи
+                mediaRecorder.onstop = () => {
+                    generatePlayback();
+                    cleanUp();
+                };
+                
+                // Старт записи
+                mediaRecorder.start(1000); // Собирать данные каждую секунду
+                updateStatus('Идет запись...');
+                
+                // Обновление состояния кнопок
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('stopBtn').disabled = false;
+                
+            } catch (error) {
+                console.error('Ошибка при запуске записи:', error);
+                updateStatus(`Ошибка: ${error.message}`);
+            }
+        }
+
+        // Генерация файла для воспроизведения и скачивания
+        function generatePlayback() {
+            const blob = new Blob(recordedChunks, { type: 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            
+            // Настройка элемента для воспроизведения
+            const playback = document.getElementById('playback');
+            playback.src = url;
+            
+            // Настройка ссылки для скачивания
+            const downloadLink = document.getElementById('downloadLink');
+            downloadLink.href = url;
+            downloadLink.download = `recording_${new Date().toISOString()}.webm`;
+            
+            // Показать секцию с результатами
+            document.getElementById('downloadSection').style.display = 'block';
+            updateStatus('Запись завершена');
+        }
+
+        // Очистка ресурсов
+        function cleanUp() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+            }
+            if (document.getElementById('preview').srcObject) {
+                document.getElementById('preview').srcObject = null;
+            }
+        }
+
+        // Остановка записи
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                document.getElementById('stopBtn').disabled = true;
+                updateStatus('Обработка записи...');
+            }
+        }
+
+        // Инициализация
+        document.getElementById('startBtn').addEventListener('click', startRecording);
+        document.getElementById('stopBtn').addEventListener('click', stopRecording);
+        
+        // Проверка поддержки браузером
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || !MediaRecorder) {
+            updateStatus('Ваш браузер не поддерживает запись экрана');
+            document.getElementById('startBtn').disabled = true;
+        } else {
+            // Проверка поддержки кодека
+            const mimeType = 'video/webm;codecs=vp9,opus';
+            if (!MediaRecorder.isTypeSupported(mimeType)) {
+                updateStatus('Браузер не поддерживает требуемые кодеки (VP9/Opus)');
+            }
+        }
+    </script>
+</body>
+</html>

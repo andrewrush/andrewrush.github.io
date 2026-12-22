@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>andrewrush — портфолио проектов</title>
+<meta name="description" content="Портфолио проектов: C++, Python, сетевые и системные проекты, браузерные инструменты и игры.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --text: #1a2230;
+    --muted: #5b6b7f;
+    --accent: #1f5fae;
+    --accent-soft: #e8f0fa;
+    --border: #dbe3ec;
+    --shadow: 0 1px 2px rgba(16, 32, 56, .06), 0 8px 24px rgba(16, 32, 56, .06);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e141d;
+      --card: #151d29;
+      --text: #e6edf5;
+      --muted: #93a3b8;
+      --accent: #6aa9ff;
+      --accent-soft: #1b2a40;
+      --border: #243044;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 28px rgba(0, 0, 0, .25);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+
+  header.top {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+  }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 16px; }
+  .brand { font-weight: 700; letter-spacing: .2px; color: var(--text); white-space: nowrap; }
+  .brand span { color: var(--accent); }
+  nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+  nav a { color: var(--muted); }
+  nav a:hover { color: var(--accent); text-decoration: none; }
+
+  .hero { padding-top: 64px; padding-bottom: 40px; }
+  .hero h1 { margin: 0 0 10px; font-size: clamp(30px, 5vw, 46px); line-height: 1.1; letter-spacing: -.5px; }
+  .hero .tag { font-size: clamp(17px, 2.2vw, 21px); color: var(--accent); font-weight: 600; margin: 0 0 16px; }
+  .hero p.lead { max-width: 720px; margin: 0 0 26px; color: var(--muted); font-size: 17px; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 15px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    transition: transform .12s ease, border-color .12s ease;
+  }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.07); }
+
+  .stats { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 34px; }
+  .stat b { display: block; font-size: 24px; line-height: 1.1; }
+  .stat span { font-size: 13px; color: var(--muted); }
+
+  section { padding: 30px 0 10px; }
+  section > .wrap > h2 {
+    margin: 0 0 6px; font-size: 24px; letter-spacing: -.2px;
+  }
+  section > .wrap > .sub { margin: 0 0 20px; color: var(--muted); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 0 18px 16px; box-shadow: var(--shadow); overflow: hidden;
+    display: flex; flex-direction: column; gap: 8px; min-height: 150px;
+  }
+  .gallery {
+    position: relative; margin: 0 -18px 8px; overflow: hidden; overflow: clip;
+    border-bottom: 1px solid var(--border); background: #0d1117;
+    aspect-ratio: 16 / 10; touch-action: pan-y;
+    user-select: none; -webkit-user-select: none;
+  }
+  .gallery-track {
+    display: flex; height: 100%; will-change: transform;
+    transition: transform .55s cubic-bezier(.22, .61, .36, 1);
+  }
+  .gallery-slide {
+    flex: 0 0 100%; width: 100%; height: 100%; overflow: hidden;
+    background: #0d1117; line-height: 0;
+  }
+  .gallery-link { display: block; width: 100%; height: 100%; -webkit-user-drag: none; }
+  .gallery-link:hover { text-decoration: none; }
+  .gallery-slide img {
+    display: block; width: 100%; height: 100%; object-fit: cover;
+    transition: transform .5s ease, filter .4s ease;
+    -webkit-user-drag: none; pointer-events: none;
+  }
+  .card:hover .gallery-slide img { transform: scale(1.03); filter: brightness(1.05); }
+  .gallery-btn {
+    display: none; position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+    width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
+    align-items: center; justify-content: center; cursor: pointer;
+    background: rgba(13, 17, 23, .62); color: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+    opacity: .8; transition: opacity .2s ease, background .2s ease, transform .15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .gallery.is-live .gallery-btn { display: flex; }
+  .gallery-btn:hover, .gallery-btn:focus-visible { opacity: 1; background: rgba(13, 17, 23, .9); }
+  .gallery-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .gallery-btn:active { transform: translateY(-50%) scale(.93); }
+  .gallery-prev { left: 8px; }
+  .gallery-next { right: 8px; }
+  .gallery-btn svg { display: block; width: 18px; height: 18px; }
+  .gallery-dots {
+    display: none; position: absolute; left: 0; right: 0; bottom: 2px; z-index: 2;
+    justify-content: center; pointer-events: none;
+  }
+  .gallery.is-live .gallery-dots { display: flex; }
+  .gallery-dot {
+    pointer-events: auto; box-sizing: content-box; width: 8px; height: 8px; padding: 5px;
+    border: 0; border-radius: 999px; cursor: pointer;
+    background: rgba(255, 255, 255, .62); background-clip: content-box;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .75));
+    transition: background .2s ease, width .2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .gallery-dot:hover, .gallery-dot[aria-current="true"] { background: #fff; background-clip: content-box; }
+  .gallery-dot[aria-current="true"] { width: 18px; }
+  .gallery-dot:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+  .card h3 { margin-top: 2px; }
+  .card h3 { margin: 0; font-size: 17px; line-height: 1.3; }
+  .card h3 a { color: var(--text); }
+  .card h3 a:hover { color: var(--accent); text-decoration: none; }
+  .card p { margin: 0; color: var(--muted); font-size: 14.5px; flex: 1; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .links { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; font-weight: 600; margin-top: 2px; }
+
+  @media (max-width: 640px) {
+    .top .wrap { height: auto; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 10px; padding-bottom: 10px; }
+    nav { gap: 6px 14px; font-size: 13px; }
+    .stats { gap: 18px 26px; }
+    .hero { padding-top: 32px; padding-bottom: 28px; }
+    section { padding-top: 22px; }
+    .actions .btn { padding: 9px 14px; font-size: 14px; }
+    .gallery-btn { width: 30px; height: 30px; }
+    .gallery-prev { left: 6px; }
+    .gallery-next { right: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gallery-track, .gallery-slide img, .gallery-dot, .gallery-btn, .btn { transition: none; }
+    .card:hover .gallery-slide img { transform: none; }
+    html { scroll-behavior: auto; }
+  }
+
+  footer { margin-top: 44px; padding: 26px 0 40px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">andrew<span>rush</span></div>
+    <nav>
+      <a href="#projects">Проекты</a>
+      <a href="#tools">Инструменты</a>
+      <a href="#games">Игры</a>
+      <a href="#editor">DeepSeek Editor</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap">
+    <h1>Портфолио проектов</h1>
+    <p class="tag">C++ / Python · системное и сетевое программирование</p>
+    <p class="lead">
+      Кроссплатформенная разработка (Linux / Windows), TCP/IP, реверс-инжиниринг и прикладные веб-инструменты.
+      Здесь — избранные проекты, которые можно открыть прямо в браузере.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/andrewrush" target="_blank" rel="noopener">GitHub-профиль</a>
+      <a class="btn" href="#projects">Смотреть проекты</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>12</b><span>репозиториев на GitHub</span></div>
+      <div class="stat"><b>6</b><span>браузерных инструментов</span></div>
+      <div class="stat"><b>5</b><span>HTML-игр и экспериментов</span></div>
+      <div class="stat"><b>5</b><span>живых демо на GitHub Pages</span></div>
+    </div>
+  </div>
+
+  <section id="projects">
+    <div class="wrap">
+      <h2>Проекты на GitHub</h2>
+      <p class="sub">Исходный код и демонстрации — по ссылкам в карточках.</p>
+      <div class="grid">
+
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: cpp-file-transfer" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://github.com/andrewrush/cpp-file-transfer" target="_blank" rel="noopener"><img src="assets/previews/project-cpp-file-transfer.jpg" alt="Терминал: клиент передаёт файл report.bin на сервер, прогресс 92% и бинарный заголовок пакета" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://github.com/andrewrush/cpp-file-transfer" target="_blank" rel="noopener"><img src="assets/previews/project-cpp-file-transfer-2.jpg" alt="Крупный план: заголовок пакета magic/type/size/crc, прогресс 92% и журнал сервера" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="https://github.com/andrewrush/cpp-file-transfer" target="_blank" rel="noopener">cpp-file-transfer</a></h3>
+          <p>TCP-клиент и сервер передачи файлов (GET/PUT) на C++: бинарный протокол, защита от DoS, многопоточный сервер, атомарная запись через <code>.tmp</code>, Linux/Termux и Windows (MinGW).</p>
+          <div class="chips"><span class="chip">C++17</span><span class="chip">TCP/IP</span><span class="chip">Linux / Windows</span></div>
+          <div class="links"><a href="https://github.com/andrewrush/cpp-file-transfer" target="_blank" rel="noopener">Код</a></div>
+        </div>
+
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: hybrid-video-converter" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/hybrid-video-converter/" target="_blank" rel="noopener"><img src="assets/previews/project-hybrid-video-converter.jpg" alt="Настройки конвертации видео, кнопка «Конвертировать» и прогресс 100%" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/hybrid-video-converter/" target="_blank" rel="noopener"><img src="assets/previews/project-hybrid-video-converter-2.jpg" alt="Окно загрузки: выбран файл demo_clip.mp4, очередь файлов и предпросмотр видео" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/hybrid-video-converter/" target="_blank" rel="noopener"><img src="assets/previews/project-hybrid-video-converter-3.jpg" alt="Панель «Настройки конвертации»: формат, разрешение, битрейт, пресеты и прогресс 100%" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/hybrid-video-converter/" target="_blank" rel="noopener"><img src="assets/previews/project-hybrid-video-converter-4.jpg" alt="Результат конвертации: файл output.mp4 размером 5.46 МБ, плеер и кнопка «Скачать output.mp4»" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="https://github.com/andrewrush/hybrid-video-converter" target="_blank" rel="noopener">hybrid-video-converter</a></h3>
+          <p>Гибридный видеоконвертер в браузере: быстрый путь через WebCodecs/MediaRecorder (GPU) и универсальный через FFmpeg WASM (HEVC, GIF, MP3, AAC).</p>
+          <div class="chips"><span class="chip">JavaScript</span><span class="chip">WebCodecs</span><span class="chip">FFmpeg WASM</span></div>
+          <div class="links">
+            <a href="https://andrewrush.github.io/hybrid-video-converter/" target="_blank" rel="noopener">Демо</a>
+            <a href="https://github.com/andrewrush/hybrid-video-converter" target="_blank" rel="noopener">Код</a>
+          </div>
+        </div>
+
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: wasm-video-player" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/wasm-video-player/" target="_blank" rel="noopener"><img src="assets/previews/project-wasm-video-player.jpg" alt="Видеоплеер в браузере с фрактальной анимацией и панелью «Информация о файле»" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/wasm-video-player/" target="_blank" rel="noopener"><img src="assets/previews/project-wasm-video-player-2.jpg" alt="Воспроизведение демо-ролика: яркий фрактальный кадр и панель информации о файле" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/wasm-video-player/" target="_blank" rel="noopener"><img src="assets/previews/project-wasm-video-player-3.jpg" alt="Панель «Информация о файле» и элементы FFmpeg WASM: MP4, Скриншоты, GIF, Инфо" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="https://github.com/andrewrush/wasm-video-player" target="_blank" rel="noopener">wasm-video-player</a></h3>
+          <p>Браузерный видеоплеер на FFmpeg WASM: MKV, HEVC, AVI, MOV и другие форматы, авто-fallback на HTML5, скриншоты, GIF, PWA, WebGL-фильтры.</p>
+          <div class="chips"><span class="chip">JavaScript</span><span class="chip">WASM</span><span class="chip">PWA</span></div>
+          <div class="links">
+            <a href="https://andrewrush.github.io/wasm-video-player/" target="_blank" rel="noopener">Демо</a>
+            <a href="https://github.com/andrewrush/wasm-video-player" target="_blank" rel="noopener">Код</a>
+          </div>
+        </div>
+
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: payment-processing-service" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://github.com/andrewrush/payment-processing-service" target="_blank" rel="noopener"><img src="assets/previews/project-payment-processing-service.jpg" alt="Схема проведения платежа: POST /payments → сервис с идемпотентностью → банк, PostgreSQL и callback-квитанция" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://github.com/andrewrush/payment-processing-service" target="_blank" rel="noopener"><img src="assets/previews/project-payment-processing-service-2.jpg" alt="Крупный план схемы: банковская карта, сервис с идемпотентностью, банк и callback-квитанция" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="https://github.com/andrewrush/payment-processing-service" target="_blank" rel="noopener">payment-processing-service</a></h3>
+          <p>Сервис проведения платежей через внешнего провайдера: идемпотентность, устойчивость к сбоям сети, восстановление состояния после перезапуска, асинхронные callback-квитанции.</p>
+          <div class="chips"><span class="chip">Python 3.11</span><span class="chip">FastAPI</span><span class="chip">PostgreSQL</span><span class="chip">Docker</span></div>
+          <div class="links"><a href="https://github.com/andrewrush/payment-processing-service" target="_blank" rel="noopener">Код</a></div>
+        </div>
+
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: bee-swarm-sim" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/bee-swarm-sim/" target="_blank" rel="noopener"><img src="assets/previews/project-bee-swarm-sim.jpg" alt="Симуляция пчелиной колонии: агенты на поле, графики и метрики в реальном времени" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/bee-swarm-sim/" target="_blank" rel="noopener"><img src="assets/previews/project-bee-swarm-sim-2.jpg" alt="Симуляция на более позднем такте: рой у улья, графики ресурсов и метрики колонии" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="https://github.com/andrewrush/bee-swarm-sim" target="_blank" rel="noopener">bee-swarm-sim</a></h3>
+          <p>Мультиагентная симуляция пчелиной колонии: разведка среды, сбор ресурсов, распределение задач через «виляющий танец», энергоэффективное планирование.</p>
+          <div class="chips"><span class="chip">C++ / WASM</span><span class="chip">Simulation</span></div>
+          <div class="links">
+            <a href="https://andrewrush.github.io/bee-swarm-sim/" target="_blank" rel="noopener">Демо</a>
+            <a href="https://github.com/andrewrush/bee-swarm-sim" target="_blank" rel="noopener">Код</a>
+          </div>
+        </div>
+
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: thermo-ising-termux" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/thermo-ising-termux/" target="_blank" rel="noopener"><img src="assets/previews/project-thermo-ising-termux.jpg" alt="Симулятор Изинга: два спиновых домена (оранжевый и фиолетовый) на решётке 32×32 и панель параметров" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/thermo-ising-termux/" target="_blank" rel="noopener"><img src="assets/previews/project-thermo-ising-termux-2.jpg" alt="Решётка 64×64 при температуре 1.70: размытые границы спиновых доменов" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/thermo-ising-termux/" target="_blank" rel="noopener"><img src="assets/previews/project-thermo-ising-termux-3.jpg" alt="Решётка выше температуры Кюри: мелкие разупорядоченные спиновые кластеры" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/thermo-ising-termux/" target="_blank" rel="noopener"><img src="assets/previews/project-thermo-ising-termux-4.jpg" alt="График конечномерного скейлинга намагниченности от температуры для решёток L=32, 64, 96 и 128" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="https://github.com/andrewrush/thermo-ising-termux" target="_blank" rel="noopener">thermo-ising-termux</a></h3>
+          <p>Симулятор спиновых моделей (Изинг, Гейзенберг) для Termux на Android aarch64: оптимизация под ARM64 NEON, экспериментальная поддержка OpenCL GPU.</p>
+          <div class="chips"><span class="chip">C</span><span class="chip">NEON</span><span class="chip">OpenCL</span></div>
+          <div class="links">
+            <a href="https://andrewrush.github.io/thermo-ising-termux/" target="_blank" rel="noopener">Демо</a>
+            <a href="https://github.com/andrewrush/thermo-ising-termux" target="_blank" rel="noopener">Код</a>
+          </div>
+        </div>
+
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: bt-proxy" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://github.com/andrewrush/bt-proxy" target="_blank" rel="noopener"><img src="assets/previews/project-bt-proxy.jpg" alt="Схема bt-proxy: Java ME телефон → Bluetooth → Android → TLS → Интернет" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://github.com/andrewrush/bt-proxy" target="_blank" rel="noopener"><img src="assets/previews/project-bt-proxy-2.jpg" alt="Крупно: Java ME-телефон, Bluetooth-мост и Android-смартфон с TLS 1.2/1.3" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="https://github.com/andrewrush/bt-proxy" target="_blank" rel="noopener">bt-proxy</a></h3>
+          <p>Bluetooth-прокси для старых телефонов: Java ME (MIDlet) выходит в современный интернет через Android-устройство, которое берёт на себя TLS 1.2/1.3.</p>
+          <div class="chips"><span class="chip">Java ME</span><span class="chip">Android</span><span class="chip">TLS</span></div>
+          <div class="links"><a href="https://github.com/andrewrush/bt-proxy" target="_blank" rel="noopener">Код</a></div>
+        </div>
+
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: portal-arena" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://github.com/andrewrush/portal-arena" target="_blank" rel="noopener"><img src="assets/previews/project-portal-arena.jpg" alt="Игровая арена с оранжевым и синим порталами, игроком и противником на сетке" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://github.com/andrewrush/portal-arena" target="_blank" rel="noopener"><img src="assets/previews/project-portal-arena-2.jpg" alt="Крупно: арена с оранжевым и синим порталами, игроком и противником" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="https://github.com/andrewrush/portal-arena" target="_blank" rel="noopener">portal-arena</a></h3>
+          <p>Экспериментальный проект на Java: игровая арена с порталами.</p>
+          <div class="chips"><span class="chip">Java</span></div>
+          <div class="links"><a href="https://github.com/andrewrush/portal-arena" target="_blank" rel="noopener">Код</a></div>
+        </div>
+
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: spherepack-embed" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/spherepack-embed/" target="_blank" rel="noopener"><img src="assets/previews/project-spherepack-embed.jpg" alt="3D-демо упаковки сфер: множество зелёных каркасных сфер в кубе и панель параметров" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/spherepack-embed/" target="_blank" rel="noopener"><img src="assets/previews/project-spherepack-embed-2.jpg" alt="То же 3D-демо с закрашенными зелёными сферами в кубе" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/spherepack-embed/" target="_blank" rel="noopener"><img src="assets/previews/project-spherepack-embed-3.jpg" alt="Крупный план: плотная упаковка зелёных каркасных сфер" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/spherepack-embed/" target="_blank" rel="noopener"><img src="assets/previews/project-spherepack-embed-4.jpg" alt="График границ плотности упаковки сфер: оценки Минковского, Кабатянского–Левенштейна, Конвея–Слоана и лучшие известные упаковки" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://andrewrush.github.io/spherepack-embed/" target="_blank" rel="noopener"><img src="assets/previews/project-spherepack-embed-5.jpg" alt="Диаграмма сжатия эмбеддингов: исходный, масштабированный и квантованный эмбеддинги и случайная проекция" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="https://github.com/andrewrush/spherepack-embed" target="_blank" rel="noopener">spherepack-embed</a></h3>
+          <p>Учебно-исследовательский проект: как теоремы упаковки сфер влияют на параметры векторных эмбеддингов, и где теория расходится с практикой.</p>
+          <div class="chips"><span class="chip">Python</span><span class="chip">Research</span></div>
+          <div class="links">
+            <a href="https://andrewrush.github.io/spherepack-embed/" target="_blank" rel="noopener">Демо</a>
+            <a href="https://github.com/andrewrush/spherepack-embed" target="_blank" rel="noopener">Код</a>
+          </div>
+        </div>
+
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: lattice-guard" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://github.com/andrewrush/lattice-guard" target="_blank" rel="noopener"><img src="assets/previews/project-lattice-guard.jpg" alt="Щит с решёткой узлов, базисными векторами и целью задачи CVP; метки LWE, Kyber, Dilithium" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://github.com/andrewrush/lattice-guard" target="_blank" rel="noopener"><img src="assets/previews/project-lattice-guard-2.jpg" alt="Крупно: щит с решёткой узлов, векторами базиса и целью CVP" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="https://github.com/andrewrush/lattice-guard" target="_blank" rel="noopener">lattice-guard</a></h3>
+          <p>Учебное исследование стойкости решёточных схем (LWE / Kyber / Dilithium) и оценок сложности задачи CVP.</p>
+          <div class="chips"><span class="chip">Python</span><span class="chip">Post-quantum</span></div>
+          <div class="links"><a href="https://github.com/andrewrush/lattice-guard" target="_blank" rel="noopener">Код</a></div>
+        </div>
+
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: codeopt" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://github.com/andrewrush/codeopt" target="_blank" rel="noopener"><img src="assets/previews/project-codeopt.jpg" alt="График границы и достижимых кодов; двоичная строка с выделенным ошибочным битом" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://github.com/andrewrush/codeopt" target="_blank" rel="noopener"><img src="assets/previews/project-codeopt-2.jpg" alt="Крупно: график границы и достижимых кодов над двоичной строкой с ошибочным битом" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="https://github.com/andrewrush/codeopt" target="_blank" rel="noopener">codeopt</a></h3>
+          <p>Учебный проект о границах для двоичных помехоустойчивых кодов: как теоретические оценки связаны с практической скоростью передачи.</p>
+          <div class="chips"><span class="chip">Python</span><span class="chip">Coding theory</span></div>
+          <div class="links"><a href="https://github.com/andrewrush/codeopt" target="_blank" rel="noopener">Код</a></div>
+        </div>
+
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: ramsey-net" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://github.com/andrewrush/ramsey-net" target="_blank" rel="noopener"><img src="assets/previews/project-ramsey-net.jpg" alt="Граф аккаунтов с выделенной кликой «Fraud Ring» из 6 узлов" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://github.com/andrewrush/ramsey-net" target="_blank" rel="noopener"><img src="assets/previews/project-ramsey-net-2.jpg" alt="Граф из 50 аккаунтов с выделенным мошенническим кольцом из 8 узлов" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="https://github.com/andrewrush/ramsey-net" target="_blank" rel="noopener"><img src="assets/previews/project-ramsey-net-3.jpg" alt="Крупный план: красная клика из 6 связанных узлов внутри графа" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="https://github.com/andrewrush/ramsey-net" target="_blank" rel="noopener">ramsey-net</a></h3>
+          <p>Учебный проект о числе Рамсея и поиске скрытых структур (клик, мошеннических групп) в графах.</p>
+          <div class="chips"><span class="chip">Python</span><span class="chip">Graphs</span></div>
+          <div class="links"><a href="https://github.com/andrewrush/ramsey-net" target="_blank" rel="noopener">Код</a></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="tools">
+    <div class="wrap">
+      <h2>Браузерные инструменты</h2>
+      <p class="sub">Работают офлайн, одним HTML-файлом, без отправки данных на сервер.</p>
+      <div class="grid">
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: Калькулятор" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="tools/calculator.html"><img src="assets/previews/tool-calculator.jpg" alt="Калькулятор: тёмное табло с выражением 128×42+7 и кнопки арифметических операций" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="tools/calculator.html"><img src="assets/previews/tool-calculator-2.jpg" alt="Калькулятор: на тёмном табло результат 5383, кнопки арифметических операций" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="tools/calculator.html">Калькулятор</a></h3>
+          <p>Простой калькулятор с базовыми арифметическими операциями: крупное контрастное табло, аккуратные кнопки и поддержка клавиатуры.</p>
+          <div class="links"><a href="tools/calculator.html">Открыть →</a></div>
+        </div>
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: Продвинутый калькулятор" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="tools/advanced-calculator.html"><img src="assets/previews/tool-advanced-calculator.jpg" alt="Продвинутый калькулятор: вкладка «Научный», выражение sin(45) + sqrt(16) * 2 и история" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="tools/advanced-calculator.html"><img src="assets/previews/tool-advanced-calculator-2.jpg" alt="Продвинутый калькулятор: вкладка «Основной», пример 125*8-40 = 960 в истории" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="tools/advanced-calculator.html"><img src="assets/previews/tool-advanced-calculator-3.jpg" alt="Продвинутый калькулятор: вкладка «Переменные» со списком radius, scale и pi" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="tools/advanced-calculator.html">Продвинутый калькулятор</a></h3>
+          <p>Научный калькулятор: функции, история вычислений, работа с выражениями.</p>
+          <div class="links"><a href="tools/advanced-calculator.html">Открыть →</a></div>
+        </div>
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: Markdown-редактор" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="tools/markdown-editor.html"><img src="assets/previews/tool-markdown-editor.jpg" alt="Markdown-редактор: исходный текст слева, живой предпросмотр справа" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="tools/markdown-editor.html"><img src="assets/previews/tool-markdown-editor-2.jpg" alt="Markdown-редактор: документ «Заметки о проекте» с заголовками, списком и горячими клавишами" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="tools/markdown-editor.html">Markdown-редактор</a></h3>
+          <p>Редактор с живым предпросмотром и экспортом.</p>
+          <div class="links"><a href="tools/markdown-editor.html">Открыть →</a></div>
+        </div>
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: Todo-лист" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="tools/todo-list.html"><img src="assets/previews/tool-todo-list.jpg" alt="Todo-лист: задачи по приоритетам, фильтры и статистика" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="tools/todo-list.html"><img src="assets/previews/tool-todo-list-2.jpg" alt="Todo-лист: прокрученный список с цветными карточками задач по приоритетам" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="tools/todo-list.html">Todo-лист</a></h3>
+          <p>Список задач с сохранением в локальном хранилище браузера.</p>
+          <div class="links"><a href="tools/todo-list.html">Открыть →</a></div>
+        </div>
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: Таймер и секундомер" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="tools/timer-stopwatch.html"><img src="assets/previews/tool-timer-stopwatch.jpg" alt="Таймер обратного отсчёта: 00:04:58, кнопки «Пауза» и «Сброс», настройки" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="tools/timer-stopwatch.html"><img src="assets/previews/tool-timer-stopwatch-2.jpg" alt="Секундомер: 00:00:05.03, кнопки «Пауза», «Сброс» и «Круг», список кругов 1–3" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="tools/timer-stopwatch.html">Таймер и секундомер</a></h3>
+          <p>Таймер обратного отсчёта и секундомер.</p>
+          <div class="links"><a href="tools/timer-stopwatch.html">Открыть →</a></div>
+        </div>
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: Редактор изображений" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="tools/advanced-image-editor.html"><img src="assets/previews/tool-advanced-image-editor.jpg" alt="Редактор изображений: сравнение «Ч/Б и цвет», панель фильтров и ползунок яркости" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="tools/advanced-image-editor.html"><img src="assets/previews/tool-advanced-image-editor-2.jpg" alt="Крупно: слайдер сравнения «Ч/Б и цвет», пресеты и ползунок насыщенности" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="tools/advanced-image-editor.html">Редактор изображений</a></h3>
+          <p>Продвинутый редактор изображений прямо в браузере: фильтры и базовая коррекция.</p>
+          <div class="links"><a href="tools/advanced-image-editor.html">Открыть →</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="games">
+    <div class="wrap">
+      <h2>Игры и эксперименты</h2>
+      <p class="sub">Небольшие HTML-игры, написанные на чистом JavaScript и Canvas.</p>
+      <div class="grid">
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: Snake" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="games/snake.html"><img src="assets/previews/game-snake.jpg" alt="Змейка: поле 20×20, авто-режим A*, счёт 32" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="games/snake.html"><img src="assets/previews/game-snake-2.jpg" alt="Змейка в движении: змейка ползёт вверх по полю, авто-режим A*, счёт 32" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="games/snake.html"><img src="assets/previews/game-snake-3.jpg" alt="Змейка: змейка движется вправо к яблоку, счёт 32" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="games/snake.html">Snake</a></h3>
+          <p>Классическая «Змейка» на Canvas.</p>
+          <div class="links"><a href="games/snake.html">Играть →</a></div>
+        </div>
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: Тетрис с ИИ" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="games/tetris.html"><img src="assets/previews/game-tetris.jpg" alt="Тетрис с ИИ: игровое поле, счёт 600 и описание алгоритма" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="games/tetris.html"><img src="assets/previews/game-tetris-2.jpg" alt="Тетрис с ИИ: партия со счётом 1700, заполненное поле и панель советов" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="games/tetris.html">Тетрис с ИИ</a></h3>
+          <p>Тетрис с компьютерным помощником, оценивающим позицию.</p>
+          <div class="links"><a href="games/tetris.html">Играть →</a></div>
+        </div>
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: Сапёр" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="games/minesweeper.html"><img src="assets/previews/game-minesweeper.jpg" alt="Сапёр: поле 12×12, открытые клетки и 4 флажка" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="games/minesweeper.html"><img src="assets/previews/game-minesweeper-2.jpg" alt="Сапёр: победная партия — все безопасные клетки открыты, мины подсвечены зелёным, сообщение «Поздравляем! Вы выиграли!»" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="games/minesweeper.html">Сапёр</a></h3>
+          <p>«Сапёр» с генерацией поля и подсчётом соседних мин.</p>
+          <div class="links"><a href="games/minesweeper.html">Играть →</a></div>
+        </div>
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: Мягкое тело" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="games/soft-body.html"><img src="assets/previews/game-soft-body.jpg" alt="Мягкое тело: синее поле с препятствиями, статистика и система ИИ" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="games/soft-body.html"><img src="assets/previews/game-soft-body-2.jpg" alt="Мягкое тело: синее поле, тело у препятствий, счётчики «Цели 3» и «Коллизии 78»" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="games/soft-body.html">Мягкое тело</a></h3>
+          <p>Эксперимент с физикой мягкого тела и случайными препятствиями. Вдохновлён игрой Gish; это собственная реализация, не связанная с правообладателями.</p>
+          <div class="links"><a href="games/soft-body.html">Открыть →</a></div>
+        </div>
+        <div class="card">
+                    <div class="gallery" data-gallery aria-label="Слайдшоу: Запись экрана" role="region" aria-roledescription="слайдшоу">
+            <div class="gallery-track">
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="games/screen-recorder.html"><img src="assets/previews/game-screen-recorder.jpg" alt="Запись экрана: окно записи с индикатором REC и звуковой волной" width="640" height="400" loading="lazy" decoding="async"></a></div>
+              <div class="gallery-slide"><a class="gallery-link" draggable="false" href="games/screen-recorder.html"><img src="assets/previews/game-screen-recorder-2.jpg" alt="Крупно: окно записи recording.webm, индикатор REC 00:42 и звуковая волна" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            </div>
+            <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+          </div>
+          <h3><a href="games/screen-recorder.html">Запись экрана со звуком</a></h3>
+          <p>Веб-инструмент записи экрана и звука через MediaRecorder.</p>
+          <div class="links"><a href="games/screen-recorder.html">Открыть →</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="editor">
+    <div class="wrap">
+      <h2>DeepSeek Export Editor</h2>
+      <p class="sub">Полностью автономный веб-редактор экспортированных чатов DeepSeek.</p>
+      <div class="card" style="max-width: 760px;">
+                <div class="gallery" data-gallery aria-label="Слайдшоу: DeepSeek Export Editor" role="region" aria-roledescription="слайдшоу">
+          <div class="gallery-track">
+            <div class="gallery-slide"><a class="gallery-link" draggable="false" href="deepseek-editor/"><img src="assets/previews/deepseek-editor.jpg" alt="DeepSeek Export Editor: список чатов, сообщение пользователя, ответ ассистента с блоком кода" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            <div class="gallery-slide"><a class="gallery-link" draggable="false" href="deepseek-editor/"><img src="assets/previews/deepseek-editor-2.jpg" alt="DeepSeek Export Editor: чат «Оптимизация рендера на Canvas» с ответом ассистента" width="640" height="400" loading="lazy" decoding="async"></a></div>
+            <div class="gallery-slide"><a class="gallery-link" draggable="false" href="deepseek-editor/"><img src="assets/previews/deepseek-editor-3.jpg" alt="DeepSeek Export Editor: чат удалён — в списке 5 чатов, внизу сообщение о статусе" width="640" height="400" loading="lazy" decoding="async"></a></div>
+          </div>
+          <button class="gallery-btn gallery-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="gallery-btn gallery-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="gallery-dots" role="group" aria-label="Выбор слайда"></div>
+        </div>
+        <h3><a href="deepseek-editor/">Открыть редактор →</a></h3>
+        <p>
+          Загрузите стандартный ZIP-архив экспорта DeepSeek и управляйте им локально в браузере:
+          просмотр чатов и вложений в Markdown, удаление отдельных сообщений, чатов и файлов,
+          экспорт очищенного ZIP и отчёт об удалении. Данные никуда не отправляются —
+          всё работает на вашем компьютере, без установки и без интернета.
+        </p>
+        <div class="chips"><span class="chip">Single HTML</span><span class="chip">Offline</span><span class="chip">JSZip · Marked · Highlight.js</span></div>
+        <div class="links">
+          <a href="deepseek-editor/">Открыть</a>
+          <a href="deepseek-editor/readme.md">README</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 andrewrush</div>
+    <div>
+      <a href="https://github.com/andrewrush" target="_blank" rel="noopener">github.com/andrewrush</a>
+    </div>
+  </div>
+</footer>
+
+
+<script>
+(function () {
+  var galleries = Array.prototype.slice.call(document.querySelectorAll('.gallery'));
+  if (!galleries.length) return;
+  var reduceMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var INTERVAL = 4200;
+
+  function setup(gallery, idx) {
+    var track = gallery.querySelector('.gallery-track');
+    if (!track) return;
+    var real = Array.prototype.slice.call(track.children);
+    var n = real.length;
+    if (n < 2) return;
+
+    var prevBtn = gallery.querySelector('.gallery-prev');
+    var nextBtn = gallery.querySelector('.gallery-next');
+    var dotsBox = gallery.querySelector('.gallery-dots');
+    var dots = [];
+    var startDelay = 1400 + (idx % 8) * 380;
+
+    var pos = 1, current = 0, width = 0;
+    var animating = false, animTimer = null;
+    var dragging = false, dragMoved = false, dragStartX = 0, dragDX = 0;
+    var suppressClick = false;
+    var hover = false, focused = false, visible = false, docVisible = !document.hidden;
+    var eager = false, timer = null, firstRun = true, raf = 0;
+
+    function reduceNow() { return !!(reduceMQ && reduceMQ.matches); }
+    function linkOf(slide) { return slide.querySelector('.gallery-link'); }
+
+    for (var i = 0; i < n; i++) {
+      (function (target) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'gallery-dot';
+        b.setAttribute('aria-label', 'Слайд ' + (target + 1) + ' из ' + n);
+        b.addEventListener('click', function (e) { e.preventDefault(); goTo(target, true); });
+        dotsBox.appendChild(b);
+        dots.push(b);
+      })(i);
+    }
+
+    real.forEach(function (s, k) {
+      s.setAttribute('role', 'group');
+      s.setAttribute('aria-roledescription', 'слайд');
+      s.setAttribute('aria-label', (k + 1) + ' из ' + n);
+    });
+
+    var firstClone = real[0].cloneNode(true);
+    var lastClone = real[n - 1].cloneNode(true);
+    [firstClone, lastClone].forEach(function (c) {
+      c.setAttribute('aria-hidden', 'true');
+      var a = linkOf(c);
+      if (a) a.setAttribute('tabindex', '-1');
+      Array.prototype.forEach.call(c.querySelectorAll('img'), function (im) { im.alt = ''; im.loading = 'eager'; });
+    });
+    track.insertBefore(lastClone, real[0]);
+    track.appendChild(firstClone);
+
+    // ---------- позиционирование ----------
+    function applyPos(animate) {
+      if (!width) width = gallery.clientWidth;
+      var px = -pos * width;
+      if (!animate || reduceNow()) {
+        track.style.transition = 'none';
+        track.style.transform = 'translate3d(' + px + 'px,0,0)';
+        void track.offsetWidth;
+        track.style.transition = '';
+      } else {
+        track.style.transition = '';
+        track.style.transform = 'translate3d(' + px + 'px,0,0)';
+      }
+    }
+
+    function finishTransition() {
+      if (animTimer) { clearTimeout(animTimer); animTimer = null; }
+      if (!animating) return;
+      animating = false;
+      if (pos === 0) { pos = n; applyPos(false); }
+      else if (pos === n + 1) { pos = 1; applyPos(false); }
+    }
+
+    function updateUI() {
+      var ae = document.activeElement;
+      var hadSlideFocus = !!(ae && ae.classList && ae.classList.contains('gallery-link') && gallery.contains(ae));
+      dots.forEach(function (d, k) {
+        if (k === current) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+      });
+      real.forEach(function (s, k) {
+        var a = linkOf(s);
+        if (k === current) {
+          s.removeAttribute('aria-hidden');
+          if (a) a.setAttribute('tabindex', '0');
+        } else {
+          s.setAttribute('aria-hidden', 'true');
+          if (a) a.setAttribute('tabindex', '-1');
+        }
+      });
+      if (hadSlideFocus) {
+        var target = linkOf(real[current]);
+        if (target && target.focus) {
+          try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); }
+        }
+      }
+    }
+
+    function goTo(target, user) {
+      target = ((target % n) + n) % n;
+      if (dragging || animating) return;
+      if (target === current) { if (user) restartAuto(); return; }
+      current = target;
+      updateUI();
+      if (reduceNow()) {
+        pos = current + 1;
+        applyPos(false);
+      } else {
+        animating = true;
+        pos = current + 1;
+        applyPos(true);
+        animTimer = setTimeout(finishTransition, 750);
+      }
+      if (user) restartAuto();
+    }
+
+    function step(dir, user) {
+      if (dragging || animating) return;
+      var nextPos = pos + dir;
+      var nextCur = current + dir;
+      if (nextCur < 0) nextCur = n - 1;
+      else if (nextCur >= n) nextCur = 0;
+      current = nextCur;
+      updateUI();
+      if (reduceNow()) {
+        pos = current + 1;
+        applyPos(false);
+      } else {
+        animating = true;
+        pos = nextPos;
+        applyPos(true);
+        animTimer = setTimeout(finishTransition, 750);
+      }
+      if (user) restartAuto();
+    }
+
+    // ---------- автопрокрутка ----------
+    function canRun() {
+      return visible && docVisible && !hover && !focused && !dragging && !reduceNow();
+    }
+    function stopAuto() { if (timer) { clearTimeout(timer); timer = null; } }
+    function schedule(delay) {
+      stopAuto();
+      if (!canRun()) return;
+      timer = setTimeout(tick, delay);
+    }
+    function tick() {
+      timer = null;
+      if (!canRun()) return;
+      firstRun = false;
+      if (!animating && !dragging) step(1, false);
+      schedule(INTERVAL);
+    }
+    function restartAuto() { firstRun = false; schedule(INTERVAL); }
+    function sync() {
+      if (!canRun()) { stopAuto(); return; }
+      if (!timer) schedule(firstRun ? startDelay : INTERVAL);
+    }
+
+    // ---------- загрузка изображений ----------
+    function makeEager() {
+      if (eager) return;
+      eager = true;
+      Array.prototype.forEach.call(gallery.querySelectorAll('img'), function (im) {
+        if (im.loading !== 'eager') im.loading = 'eager';
+      });
+    }
+    function setVisible(v) {
+      visible = v;
+      if (v) makeEager();
+      sync();
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.target !== gallery) return;
+          setVisible(en.isIntersecting && en.intersectionRatio >= 0.2);
+        });
+      }, { threshold: [0, 0.2] });
+      io.observe(gallery);
+    } else {
+      setVisible(true);
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      docVisible = !document.hidden;
+      sync();
+    });
+
+    gallery.addEventListener('pointerenter', function (e) {
+      if (e.pointerType === 'mouse' || e.pointerType === 'pen') { hover = true; makeEager(); sync(); }
+    });
+    gallery.addEventListener('pointerleave', function (e) {
+      if (e.pointerType === 'mouse' || e.pointerType === 'pen') { hover = false; sync(); }
+    });
+
+    function updateFocus() {
+      var ae = document.activeElement;
+      var f = false;
+      if (ae && gallery.contains(ae)) {
+        try { f = ae.matches(':focus-visible'); } catch (err) { f = true; }
+      }
+      focused = f;
+      sync();
+    }
+    gallery.addEventListener('focusin', function () { makeEager(); setTimeout(updateFocus, 0); });
+    gallery.addEventListener('focusout', function () { setTimeout(updateFocus, 0); });
+
+    if (prevBtn) prevBtn.addEventListener('click', function (e) { e.preventDefault(); step(-1, true); });
+    if (nextBtn) nextBtn.addEventListener('click', function (e) { e.preventDefault(); step(1, true); });
+
+    gallery.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1, true); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); step(1, true); }
+      else if (e.key === 'Home') { e.preventDefault(); goTo(0, true); }
+      else if (e.key === 'End') { e.preventDefault(); goTo(n - 1, true); }
+    });
+
+    // ---------- свайп / перетаскивание ----------
+    function onMove(e) {
+      if (!dragging) return;
+      var dx = e.clientX - dragStartX;
+      if (!dragMoved) {
+        if (Math.abs(dx) < 6) return;
+        dragMoved = true;
+        stopAuto();
+      }
+      dragDX = dx;
+      track.style.transition = 'none';
+      track.style.transform = 'translate3d(' + (-pos * width + dx) + 'px,0,0)';
+    }
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      gallery.classList.remove('dragging');
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', endDrag);
+      window.removeEventListener('pointercancel', endDrag);
+      if (!dragMoved) {
+        track.style.transition = '';
+        sync();
+        return;
+      }
+      dragMoved = false;
+      suppressClick = true;
+      setTimeout(function () { suppressClick = false; }, 120);
+      var dx = (e && e.type === 'pointercancel') ? 0 : dragDX;
+      dragDX = 0;
+      var threshold = Math.max(36, Math.min(80, width * 0.16));
+      if (dx <= -threshold) step(1, true);
+      else if (dx >= threshold) step(-1, true);
+      else {
+        track.style.transition = '';
+        track.style.transform = 'translate3d(' + (-pos * width) + 'px,0,0)';
+        restartAuto();
+      }
+    }
+    gallery.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    gallery.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target && e.target.closest && e.target.closest('button')) return;
+      if (animating) return;
+      dragging = true; dragMoved = false; dragDX = 0; dragStartX = e.clientX;
+      suppressClick = false;
+      gallery.classList.add('dragging');
+      stopAuto();
+      window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('pointerup', endDrag);
+      window.addEventListener('pointercancel', endDrag);
+    });
+
+    gallery.addEventListener('click', function (e) {
+      if (suppressClick) { e.preventDefault(); e.stopPropagation(); suppressClick = false; }
+    }, true);
+
+    track.addEventListener('transitionend', function (e) {
+      if (e.target !== track || e.propertyName !== 'transform') return;
+      finishTransition();
+    });
+
+    // ---------- изменение размеров и reduced motion ----------
+    function onResize() {
+      var w = gallery.clientWidth;
+      if (!w || w === width) return;
+      if (animating) finishTransition();
+      width = w;
+      if (pos === 0) pos = n; else if (pos === n + 1) pos = 1;
+      applyPos(false);
+    }
+    window.addEventListener('resize', function () {
+      if (raf) return;
+      raf = requestAnimationFrame(function () { raf = 0; onResize(); });
+    });
+    function onReduceChange() {
+      if (reduceNow()) {
+        finishTransition();
+        pos = current + 1;
+        applyPos(false);
+      }
+      sync();
+    }
+    if (reduceMQ && reduceMQ.addEventListener) reduceMQ.addEventListener('change', onReduceChange);
+    else if (reduceMQ && reduceMQ.addListener) reduceMQ.addListener(onReduceChange);
+
+    // ---------- старт ----------
+    gallery.classList.add('is-live');
+    width = gallery.clientWidth;
+    pos = 1; current = 0;
+    track.style.transition = 'none';
+    track.style.transform = 'translate3d(' + (-width) + 'px,0,0)';
+    void track.offsetWidth;
+    track.style.transition = '';
+    updateUI();
+  }
+
+  galleries.forEach(setup);
+})();
+</script>
+
+</body>
+</html>
