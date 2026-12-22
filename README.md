@@ -69,8 +69,9 @@ deepseek-editor/            # DeepSeek Export Editor (автономный singl
 
 ## Публикация
 
-Репозиторий должен называться `andrewrush.github.io` (ветка `main`, корень — сайт).
-GitHub Pages для такого репозитория включается автоматически: Settings → Pages → Source: `Deploy from a branch`, Branch: `main` / `(root)`.
+Сайт опубликован 23.12.2026: <https://andrewrush.github.io/> (репозиторий <https://github.com/andrewrush/andrewrush.github.io>, ветка `main`, корень — сайт; GitHub Pages включился автоматически). Проверено: все страницы и 73 локальные ссылки/ассета отдают 200.
+
+Если репозиторий придётся пересоздавать: он должен называться `andrewrush.github.io` (ветка `main`, корень — сайт). GitHub Pages для такого репозитория включается автоматически: Settings → Pages → Source: `Deploy from a branch`, Branch: `main` / `(root)`.
 
 ```bash
 git init -b main
