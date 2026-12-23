@@ -49,6 +49,16 @@ deepseek-editor/            # DeepSeek Export Editor (автономный singl
 - **Ассеты из репозиториев**: `project-ramsey-net` (3: `assets/fraud_ring_30.png`, `assets/fraud_ring_50.png`, кроп клики; вписаны в 16:10 на тёмный фон `#0d1117`), а также графики/картинки в слайдах `thermo-ising-termux` и `spherepack-embed`.
 - **Концептуальные обложки** (собственные SVG → PNG 1280×800 → JPEG 640×400, тёмный градиент, логотип `ar`, заголовок, стек и мини-схема): `project-cpp-file-transfer`, `project-payment-processing-service`, `project-bt-proxy`, `project-portal-arena`, `project-lattice-guard`, `project-codeopt`, `tool-advanced-image-editor`, `game-screen-recorder` (в headless Chrome запись экрана не стартует) — у каждой обложка + крупный кроп деталей (2 слайда).
 
+## Статусы проектов в карточках
+
+Для проектов в разработке в `index.html` используется единая плашка `.badge.badge-wip` (янтарная, с точкой-индикатором, отдельные цвета для светлой и тёмной темы):
+- `bt-proxy` — «В разработке · зашёл в тупик» (упёрся в ограничения платформы);
+- `portal-arena` — «В разработке · требуется тестирование».
+
+## Мягкое тело (`games/soft-body.html`)
+
+Управление WASD и стрелками не зависит от раскладки: `eventKeys(e)` собирает канонические имена клавиш из `e.code` (`KeyW/A/S/D`, стрелки, `Space`, `Shift`), `e.key` (включая русские `ц/ф/ы/в`, заглавные буквы) и запасного `e.keyCode` (87/65/83/68, стрелки, 32, 16). При потере фокуса окна (`blur`) зажатые клавиши сбрасываются. Подсказка в панели «Управление телом» обновлена. Проверки: `soft_body_test.py` (CDP, русская раскладка, Shift+W, стрелки, Space, fallback без `code`/только `keyCode`, `blur`) — 21/21 OK.
+
 ## Калькулятор (`tools/calculator.html`)
 
 Переработан (23.12.2026): старое поле ввода с `width: 100%` и `padding: 10px` без `box-sizing: border-box` вылезало за правый край корпуса — табло выглядело перекошенным. Теперь:

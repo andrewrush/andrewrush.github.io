@@ -283,7 +283,7 @@
                     <span class="key">A</span>
                     <span class="key">S</span>
                     <span class="key">D</span>
-                    <span style="margin-left: 10px;">- Перемещение</span>
+                    <span style="margin-left: 10px;">- Перемещение (стрелки или W A S D в любой раскладке)</span>
                 </div>
                 <div class="control-row">
                     <span class="key">SPACE</span>
@@ -825,13 +825,55 @@
         // Переменные управления
         const keys = {};
         
+        // Канонические имена клавиш не зависят от раскладки:
+        // физическая клавиша (e.code) + символ (e.key) + русская буква как запасной вариант.
+        const KEY_ALIASES = {
+            'ц': 'w', 'ф': 'a', 'ы': 's', 'в': 'd',   // RU-раскладка: W A S D
+            'space': ' ', 'spacebar': ' ',
+            'shiftleft': 'shift', 'shiftright': 'shift',
+        };
+        function eventKeys(e) {
+            const names = new Set();
+            const add = (k) => {
+                if (!k) return;
+                const lower = String(k).toLowerCase();
+                names.add(lower);
+                if (KEY_ALIASES[lower]) names.add(KEY_ALIASES[lower]);
+            };
+            // e.code — физическая клавиша, не зависит от раскладки
+            if (e.code) {
+                if (/^Key[A-Z]$/.test(e.code)) add(e.code.slice(3));
+                else if (/^Arrow(Up|Down|Left|Right)$/.test(e.code)) add(e.code.toLowerCase());
+                else if (e.code === 'Space') add(' ');
+                else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') add('shift');
+            }
+            // e.key — символ с учётом раскладки (и запасной вариант, если code пуст)
+            if (e.key) add(e.key);
+            // e.keyCode — самый старый запасной вариант (WASD: 87 65 83 68, стрелки: 38 40 37 39)
+            const kc = e.keyCode;
+            if (kc) {
+                if (kc === 87) add('w'); else if (kc === 65) add('a');
+                else if (kc === 83) add('s'); else if (kc === 68) add('d');
+                else if (kc === 38) add('arrowup'); else if (kc === 40) add('arrowdown');
+                else if (kc === 37) add('arrowleft'); else if (kc === 39) add('arrowright');
+                else if (kc === 32) add(' ');
+                else if (kc === 16) add('shift');
+            }
+            return names;
+        }
+        
         // Обработчики событий
         window.addEventListener('keydown', e => {
-            keys[e.key.toLowerCase()] = true;
+            eventKeys(e).forEach(k => { keys[k] = true; });
         });
         
         window.addEventListener('keyup', e => {
-            keys[e.key.toLowerCase()] = false;
+            eventKeys(e).forEach(k => { keys[k] = false; });
+        });
+        
+        // При потере фокуса окна сбрасываем зажатые клавиши, чтобы тело не «уезжало»
+        window.addEventListener('blur', () => {
+            Object.keys(keys).forEach(k => { keys[k] = false; });
         });
         
         // Кнопка перезапуска
