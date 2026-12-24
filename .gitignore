@@ -1,0 +1,4 @@
+# Личные архивы экспорта и вложения — не коммитить и не публиковать
+deepseek-editor/*.zip
+deepseek-editor/*.7z
+deepseek-editor/*.rar
