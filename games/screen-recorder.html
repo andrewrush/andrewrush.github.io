@@ -2,8 +2,10 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Запись экрана со звуком</title>
     <style>
+        * { box-sizing: border-box; }
         body {
             font-family: Arial, sans-serif;
             margin: 20px;
@@ -12,10 +14,13 @@
             flex-direction: column;
             align-items: center;
         }
+        h2 { text-align: center; }
         .controls {
-            margin-bottom: 20px;
+            margin-bottom: 12px;
             display: flex;
             gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
         }
         button {
             padding: 8px 16px;
@@ -37,18 +42,32 @@
             width: 80%;
             max-width: 800px;
             height: auto;
-            margin: 20px 0;
+            margin: 12px 0;
             border: 1px solid #ddd;
             background: #000;
+            border-radius: 4px;
         }
         .feedback {
-            color: #666;
-            margin: 10px;
-        }
-        #downloadSection {
-            margin-top: 20px;
+            color: #555;
+            margin: 6px 10px;
             text-align: center;
         }
+        .hint {
+            color: #777;
+            font-size: 13px;
+            margin: 4px 10px 12px;
+            text-align: center;
+            max-width: 760px;
+        }
+        #downloadSection {
+            margin-top: 12px;
+            text-align: center;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #downloadSection[hidden], video[hidden] { display: none !important; }
         a.download {
             display: inline-block;
             padding: 10px 15px;
@@ -61,148 +80,508 @@
         a.download:hover {
             background: #0b7dda;
         }
+        .filemeta {
+            color: #555;
+            font-size: 14px;
+            margin: 4px 0;
+        }
     </style>
 </head>
 <body>
     <h2>Запись экрана и звука</h2>
-    
+
     <div class="controls">
-        <button id="startBtn">Начать запись</button>
-        <button id="stopBtn" disabled>Остановить</button>
+        <button id="startBtn" type="button">Начать запись</button>
+        <button id="stopBtn" type="button" disabled>Остановить</button>
     </div>
-    
-    <video id="preview" autoplay muted playsinline></video>
-    
+
     <div class="feedback" id="status">Статус: готов к записи</div>
-    
-    <div id="downloadSection" style="display: none;">
+    <div class="feedback" id="formatInfo"></div>
+    <div class="hint">Формат выбирается автоматически: MP4 (H.264/AAC) — его принимают 2ch и другие сайты; если браузер не умеет записывать MP4, будет использован WebM с прописанной длительностью. После остановки можно сразу начинать новую запись без перезагрузки страницы.</div>
+
+    <video id="preview" autoplay muted playsinline hidden></video>
+
+    <div id="downloadSection" hidden>
         <p>Запись завершена. Предпросмотр:</p>
-        <video id="playback" controls></video>
-        <p><a id="downloadLink" class="download">Скачать запись (WEBM)</a></p>
-        <p>Для конвертации в MP3 используйте внешние инструменты</p>
+        <video id="playback" controls playsinline></video>
+        <p class="filemeta" id="fileMeta"></p>
+        <p><a id="downloadLink" class="download" download>Скачать запись</a></p>
     </div>
 
     <script>
-        let mediaRecorder = null;
-        let recordedChunks = [];
-        let mediaStream = null;
+    (function () {
+        'use strict';
 
-        // Обновление статуса
+        var startBtn = document.getElementById('startBtn');
+        var stopBtn = document.getElementById('stopBtn');
+        var statusEl = document.getElementById('status');
+        var formatInfo = document.getElementById('formatInfo');
+        var preview = document.getElementById('preview');
+        var playback = document.getElementById('playback');
+        var downloadSection = document.getElementById('downloadSection');
+        var downloadLink = document.getElementById('downloadLink');
+        var fileMeta = document.getElementById('fileMeta');
+
+        // Кандидаты форматов: сначала MP4 (H.264 + AAC) — максимальная совместимость (2ch, соцсети, редакторы),
+        // затем WebM. Для 1080p указываем профиль/уровень, иначе Chrome может не закодировать видео со звуком.
+        var AUDIO_CANDIDATES = [
+            { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4', container: 'mp4', label: 'MP4 · H.264/AAC' },
+            { mime: 'video/mp4;codecs=avc1.640028,mp4a.40.2', ext: 'mp4', container: 'mp4', label: 'MP4 · H.264/AAC' },
+            { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4', container: 'mp4', label: 'MP4 · H.264/AAC' },
+            { mime: 'video/webm;codecs=vp9,opus', ext: 'webm', container: 'webm', label: 'WebM · VP9/Opus' },
+            { mime: 'video/webm;codecs=vp8,opus', ext: 'webm', container: 'webm', label: 'WebM · VP8/Opus' },
+            { mime: 'video/webm', ext: 'webm', container: 'webm', label: 'WebM' }
+        ];
+        var VIDEO_ONLY_CANDIDATES = [
+            { mime: 'video/mp4;codecs=avc1.42E01E', ext: 'mp4', container: 'mp4', label: 'MP4 · H.264' },
+            { mime: 'video/mp4;codecs=avc1.640028', ext: 'mp4', container: 'mp4', label: 'MP4 · H.264' },
+            { mime: 'video/mp4;codecs=avc1', ext: 'mp4', container: 'mp4', label: 'MP4 · H.264' },
+            { mime: 'video/webm;codecs=vp9', ext: 'webm', container: 'webm', label: 'WebM · VP9' },
+            { mime: 'video/webm;codecs=vp8', ext: 'webm', container: 'webm', label: 'WebM · VP8' },
+            { mime: 'video/webm', ext: 'webm', container: 'webm', label: 'WebM' }
+        ];
+
+        var mediaRecorder = null;
+        var mediaStream = null;
+        var recordedChunks = [];
+        var recStartTs = 0;
+        var recTimer = null;
+        var currentUrl = null;
+        var currentFormat = null;
+        var starting = false;
+        var removeTrackListeners = null;
+        var stopHandled = false;
+        var recSeq = 0;
+
+        function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
         function updateStatus(message) {
-            document.getElementById('status').textContent = `Статус: ${message}`;
+            statusEl.textContent = 'Статус: ' + message;
         }
 
-        // Начало записи
-        async function startRecording() {
-            try {
-                // Запрос доступа к экрану и аудио
-                mediaStream = await navigator.mediaDevices.getDisplayMedia({
-                    video: {
-                        mediaSource: 'screen',
-                        width: { ideal: 1920 },
-                        height: { ideal: 1080 }
-                    },
-                    audio: true
-                });
-                
-                // Настройка превью
-                const preview = document.getElementById('preview');
-                preview.srcObject = mediaStream;
-                await preview.play().catch(e => {
-                    console.error('Ошибка воспроизведения:', e);
-                    updateStatus('Ошибка превью');
-                });
-                
-                // Настройка MediaRecorder
-                const options = {
-                    mimeType: 'video/webm;codecs=vp9,opus',
-                    audioBitsPerSecond: 128000,
-                    videoBitsPerSecond: 2500000
-                };
-                
-                recordedChunks = [];
-                mediaRecorder = new MediaRecorder(mediaStream, options);
-                
-                // Обработка данных
-                mediaRecorder.ondataavailable = event => {
-                    if (event.data.size > 0) {
-                        recordedChunks.push(event.data);
-                    }
-                };
-                
-                // Завершение записи
-                mediaRecorder.onstop = () => {
-                    generatePlayback();
-                    cleanUp();
-                };
-                
-                // Старт записи
-                mediaRecorder.start(1000); // Собирать данные каждую секунду
-                updateStatus('Идет запись...');
-                
-                // Обновление состояния кнопок
-                document.getElementById('startBtn').disabled = true;
-                document.getElementById('stopBtn').disabled = false;
-                
-            } catch (error) {
-                console.error('Ошибка при запуске записи:', error);
-                updateStatus(`Ошибка: ${error.message}`);
+        function fmtTime(sec) {
+            sec = Math.max(0, Math.floor(sec));
+            var m = Math.floor(sec / 60), s = sec % 60;
+            return pad2(m) + ':' + pad2(s);
+        }
+
+        function fmtSize(bytes) {
+            if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' КБ';
+            return (bytes / 1024 / 1024).toFixed(1) + ' МБ';
+        }
+
+        function pickFormat(hasAudio) {
+            var list = hasAudio ? AUDIO_CANDIDATES : VIDEO_ONLY_CANDIDATES;
+            for (var i = 0; i < list.length; i++) {
+                try {
+                    if (MediaRecorder.isTypeSupported(list[i].mime)) return list[i];
+                } catch (e) { /* ignore */ }
             }
+            return null;
         }
 
-        // Генерация файла для воспроизведения и скачивания
-        function generatePlayback() {
-            const blob = new Blob(recordedChunks, { type: 'video/webm' });
-            const url = URL.createObjectURL(blob);
-            
-            // Настройка элемента для воспроизведения
-            const playback = document.getElementById('playback');
-            playback.src = url;
-            
-            // Настройка ссылки для скачивания
-            const downloadLink = document.getElementById('downloadLink');
-            downloadLink.href = url;
-            downloadLink.download = `recording_${new Date().toISOString()}.webm`;
-            
-            // Показать секцию с результатами
-            document.getElementById('downloadSection').style.display = 'block';
-            updateStatus('Запись завершена');
+        function resolveActualFormat(actualMime, planned) {
+            var m = String(actualMime || '').toLowerCase();
+            var container = null;
+            if (m.indexOf('mp4') !== -1 || m.indexOf('avc1') !== -1) container = 'mp4';
+            else if (m.indexOf('webm') !== -1 || m.indexOf('matroska') !== -1) container = 'webm';
+            if (!container) container = planned ? planned.container : 'webm';
+            if (planned && planned.container === container) return planned;
+            if (container === 'mp4') return { mime: actualMime, ext: 'mp4', container: 'mp4', label: 'MP4' };
+            return { mime: actualMime, ext: 'webm', container: 'webm', label: 'WebM' };
         }
 
-        // Очистка ресурсов
-        function cleanUp() {
+        function stopTimer() {
+            if (recTimer) { clearInterval(recTimer); recTimer = null; }
+        }
+
+        function cleanupStream() {
+            if (removeTrackListeners) {
+                try { removeTrackListeners(); } catch (e) { /* ignore */ }
+                removeTrackListeners = null;
+            }
             if (mediaStream) {
-                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream.getTracks().forEach(function (track) {
+                    try { track.stop(); } catch (e) { /* ignore */ }
+                });
+                mediaStream = null;
             }
-            if (document.getElementById('preview').srcObject) {
-                document.getElementById('preview').srcObject = null;
-            }
+            if (preview.srcObject) preview.srcObject = null;
+            preview.hidden = true;
         }
 
-        // Остановка записи
+        // ---------- WebM: прописываем Duration в EBML-заголовок ----------
+        // MediaRecorder пишет «живой» WebM без элемента Duration (длительность = Infinity).
+        // Многие сайты (в т.ч. 2ch) не могут определить длительность/тип такого файла и отклоняют его.
+        function readVint(buf, pos, keepMarker) {
+            if (pos >= buf.length) return null;
+            var first = buf[pos];
+            if (first === 0) return null;
+            var len = 1, mask = 0x80;
+            while (len <= 8 && !(first & mask)) { len++; mask >>= 1; }
+            if (len > 8 || pos + len > buf.length) return null;
+            var val = keepMarker ? first : (first & (mask - 1));
+            for (var i = 1; i < len; i++) val = val * 256 + buf[pos + i];
+            return { val: val, len: len };
+        }
+
+        function isUnknownSize(buf, pos, len) {
+            var mask = 0xFF >> len;
+            if ((buf[pos] & mask) !== mask) return false;
+            for (var i = 1; i < len; i++) if (buf[pos + i] !== 0xFF) return false;
+            return true;
+        }
+
+        function encodeVint(value, minLen) {
+            var len = Math.max(1, minLen || 1);
+            while (len <= 8 && value >= Math.pow(2, 7 * len) - 1) len++;
+            if (len > 8) return null;
+            var out = new Uint8Array(len);
+            var v = value;
+            for (var i = len - 1; i >= 0; i--) { out[i] = v % 256; v = Math.floor(v / 256); }
+            out[0] |= 0x80 >> (len - 1);
+            return out;
+        }
+
+        function readId(buf, pos) {
+            if (pos >= buf.length) return null;
+            var first = buf[pos];
+            if (first === 0) return null;
+            var len = 1, mask = 0x80;
+            while (len <= 4 && !(first & mask)) { len++; mask >>= 1; }
+            if (len > 4 || pos + len > buf.length) return null;
+            var id = 0;
+            for (var i = 0; i < len; i++) id = id * 256 + buf[pos + i];
+            return { id: id, len: len };
+        }
+
+        function fixWebmDuration(blob, durationMs) {
+            return blob.arrayBuffer().then(function (ab) {
+                var buf = new Uint8Array(ab);
+                var id = readId(buf, 0);
+                if (!id || id.id !== 0x1A45DFA3) return blob; // не EBML
+                var sz = readVint(buf, id.len, false);
+                if (!sz) return blob;
+                var pos = id.len + sz.len + sz.val;
+                id = readId(buf, pos);
+                if (!id || id.id !== 0x18538067) return blob; // не Segment
+                var segSizePos = pos + id.len;
+                var segSize = readVint(buf, segSizePos, false);
+                if (!segSize) return blob;
+                var segUnknown = isUnknownSize(buf, segSizePos, segSize.len);
+                var segDataStart = segSizePos + segSize.len;
+                var segDataEnd = segUnknown ? buf.length : Math.min(buf.length, segDataStart + segSize.val);
+
+                // Ищем Info и SeekHead среди детей Segment до первого Cluster
+                var p = segDataStart, info = null, hasSeekHead = false;
+                while (p < segDataEnd) {
+                    var cid = readId(buf, p);
+                    if (!cid) break;
+                    var csz = readVint(buf, p + cid.len, false);
+                    if (!csz) break;
+                    var cUnknown = isUnknownSize(buf, p + cid.len, csz.len);
+                    var cDataStart = p + cid.len + csz.len;
+                    var cEnd = cUnknown ? segDataEnd : Math.min(segDataEnd, cDataStart + csz.val);
+                    if (cid.id === 0x1F43B675) break; // Cluster
+                    if (cid.id === 0x1549A966) info = { start: p, idLen: cid.len, sizeLen: csz.len, dataStart: cDataStart, dataEnd: cEnd };
+                    if (cid.id === 0x114D9B74) hasSeekHead = true;
+                    p = cEnd;
+                    if (cUnknown) break;
+                }
+                if (!info) return blob;
+
+                // Дети Info: забираем TimecodeScale, выбрасываем старый Duration
+                var timecodeScale = 1000000;
+                var keep = [];
+                var q = info.dataStart;
+                while (q < info.dataEnd) {
+                    var eid = readId(buf, q);
+                    if (!eid) break;
+                    var esz = readVint(buf, q + eid.len, false);
+                    if (!esz) break;
+                    var eDataStart = q + eid.len + esz.len;
+                    var eEnd = Math.min(info.dataEnd, eDataStart + esz.val);
+                    if (eid.id === 0x2AD7B1) {
+                        var v = 0;
+                        for (var i = eDataStart; i < eEnd; i++) v = v * 256 + buf[i];
+                        if (v > 0) timecodeScale = v;
+                    }
+                    if (eid.id !== 0x4489) keep.push(buf.subarray(q, eEnd));
+                    q = eEnd;
+                }
+
+                var durUnits = (durationMs * 1000000) / timecodeScale;
+                var durEl = new Uint8Array(11); // ID 0x4489 + размер 8 + float64 BE
+                durEl[0] = 0x44; durEl[1] = 0x89; durEl[2] = 0x88;
+                new DataView(durEl.buffer).setFloat64(3, durUnits, false);
+
+                var infoDataLen = durEl.length;
+                for (var k = 0; k < keep.length; k++) infoDataLen += keep[k].length;
+                var infoSizeBytes = encodeVint(infoDataLen, info.sizeLen);
+                if (!infoSizeBytes) return blob;
+
+                // Дети Segment до Info (SeekHead выбрасываем — его смещения устареют)
+                var before = [];
+                var r = segDataStart;
+                while (r < info.start) {
+                    var bid = readId(buf, r);
+                    if (!bid) break;
+                    var bsz = readVint(buf, r + bid.len, false);
+                    if (!bsz) break;
+                    var bUnknown = isUnknownSize(buf, r + bid.len, bsz.len);
+                    var bEnd = bUnknown ? segDataEnd : Math.min(segDataEnd, r + bid.len + bsz.len + bsz.val);
+                    if (bid.id !== 0x114D9B74) before.push(buf.subarray(r, bEnd));
+                    r = bEnd;
+                }
+
+                var parts = [buf.subarray(0, segSizePos)];
+                for (var a = 0; a < before.length; a++) parts.push(before[a]);
+                parts.push(buf.subarray(info.start, info.start + info.idLen));
+                parts.push(infoSizeBytes);
+                for (var b = 0; b < keep.length; b++) parts.push(keep[b]);
+                parts.push(durEl);
+                parts.push(buf.subarray(info.dataEnd));
+
+                var bodyLen = 0;
+                for (var c = 0; c < parts.length; c++) bodyLen += parts[c].length;
+
+                var segSizeOut;
+                if (segUnknown) {
+                    segSizeOut = buf.subarray(segSizePos, segSizePos + segSize.len);
+                } else {
+                    // parts[0] заканчивается перед vint размера Segment; newSegVal — длина данных Segment
+                    var newSegVal = bodyLen - segSizePos;
+                    var enc = encodeVint(newSegVal, segSize.len);
+                    segSizeOut = enc || buf.subarray(segSizePos, segSizePos + segSize.len);
+                }
+
+                var total = 0;
+                for (var d = 0; d < parts.length; d++) total += parts[d].length;
+                total += segSizeOut.length;
+                // parts[0] заканчивается на segSizePos, т.е. ДО размера Segment
+                var out = new Uint8Array(total);
+                var off = 0;
+                out.set(parts[0], off); off += parts[0].length;
+                out.set(segSizeOut, off); off += segSizeOut.length;
+                for (var e = 1; e < parts.length; e++) { out.set(parts[e], off); off += parts[e].length; }
+                return new Blob([out], { type: blob.type || 'video/webm' });
+            });
+        }
+
+        // ---------- Запись ----------
         function stopRecording() {
             if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-                mediaRecorder.stop();
-                document.getElementById('stopBtn').disabled = true;
-                updateStatus('Обработка записи...');
+                stopBtn.disabled = true;
+                updateStatus('обработка записи…');
+                try {
+                    mediaRecorder.stop();
+                } catch (e) {
+                    handleStopped();
+                }
             }
         }
 
-        // Инициализация
-        document.getElementById('startBtn').addEventListener('click', startRecording);
-        document.getElementById('stopBtn').addEventListener('click', stopRecording);
-        
-        // Проверка поддержки браузером
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || !MediaRecorder) {
-            updateStatus('Ваш браузер не поддерживает запись экрана');
-            document.getElementById('startBtn').disabled = true;
-        } else {
-            // Проверка поддержки кодека
-            const mimeType = 'video/webm;codecs=vp9,opus';
-            if (!MediaRecorder.isTypeSupported(mimeType)) {
-                updateStatus('Браузер не поддерживает требуемые кодеки (VP9/Opus)');
+        function handleStopped() {
+            if (stopHandled) return;
+            stopHandled = true;
+            var seq = recSeq;
+            var durationMs = Math.max(0, performance.now() - recStartTs);
+            stopTimer();
+            stopBtn.disabled = true;
+            cleanupStream();
+            mediaRecorder = null;
+            updateStatus('обработка записи…');
+
+            var chunks = recordedChunks.slice();
+            recordedChunks = [];
+            var fmt = currentFormat || { ext: 'webm', container: 'webm', label: 'WebM' };
+
+            function fail(message) {
+                updateStatus(message);
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+            }
+
+            if (!chunks.length) {
+                fail('запись пустая — попробуйте ещё раз');
+                return;
+            }
+
+            var blob = new Blob(chunks, { type: fmt.container === 'mp4' ? 'video/mp4' : 'video/webm' });
+            var prepared = fmt.container === 'webm'
+                ? fixWebmDuration(blob, durationMs).catch(function (err) {
+                    console.warn('Не удалось прописать длительность WebM:', err);
+                    return blob;
+                })
+                : Promise.resolve(blob);
+
+            prepared.then(function (finalBlob) {
+                if (seq !== recSeq) return; // запись уже начата заново — этот результат устарел
+                if (currentUrl) {
+                    try { URL.revokeObjectURL(currentUrl); } catch (e) { /* ignore */ }
+                    currentUrl = null;
+                }
+                var url = URL.createObjectURL(finalBlob);
+                currentUrl = url;
+
+                playback.src = url;
+                playback.load();
+
+                var now = new Date();
+                var stamp = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) +
+                    '_' + pad2(now.getHours()) + '-' + pad2(now.getMinutes()) + '-' + pad2(now.getSeconds());
+
+                downloadLink.href = url;
+                downloadLink.download = 'recording_' + stamp + '.' + fmt.ext;
+                downloadLink.textContent = 'Скачать запись (' + fmt.ext.toUpperCase() + ')';
+                fileMeta.textContent = fmt.label + ' · ' + fmtSize(finalBlob.size) + ' · ' + fmtTime(durationMs / 1000);
+                downloadSection.hidden = false;
+                updateStatus('запись завершена — можно сразу начинать новую');
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+            }).catch(function (err) {
+                if (seq !== recSeq) return;
+                console.error('Ошибка обработки записи:', err);
+                fail('ошибка обработки записи: ' + (err && err.message ? err.message : err));
+            });
+        }
+
+        async function startRecording() {
+            if (starting || (mediaRecorder && mediaRecorder.state !== 'inactive')) return;
+            starting = true;
+            recSeq++;
+            stopHandled = false;
+            startBtn.disabled = true;
+            stopBtn.disabled = true;
+
+            try {
+                // Сбрасываем прошлый результат (освобождаем память)
+                if (currentUrl) {
+                    try { URL.revokeObjectURL(currentUrl); } catch (e) { /* ignore */ }
+                    currentUrl = null;
+                }
+                downloadSection.hidden = true;
+                playback.pause();
+                playback.removeAttribute('src');
+                playback.load();
+                formatInfo.textContent = '';
+
+                updateStatus('выберите экран, окно или вкладку для записи…');
+
+                var stream;
+                try {
+                    stream = await navigator.mediaDevices.getDisplayMedia({
+                        video: {
+                            width: { ideal: 1920 },
+                            height: { ideal: 1080 },
+                            frameRate: { ideal: 30, max: 30 }
+                        },
+                        audio: true
+                    });
+                } catch (err) {
+                    var nm = err && err.name;
+                    if (nm === 'NotAllowedError' || nm === 'AbortError') {
+                        updateStatus('запись отменена — нажмите «Начать запись», чтобы попробовать снова');
+                    } else {
+                        updateStatus('не удалось начать захват экрана: ' + (err && err.message ? err.message : err));
+                    }
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                    starting = false;
+                    return;
+                }
+
+                mediaStream = stream;
+                var hasAudio = stream.getAudioTracks().length > 0;
+                var format = pickFormat(hasAudio);
+                var options = { videoBitsPerSecond: 2500000 };
+                if (hasAudio) options.audioBitsPerSecond = 128000;
+                if (format) options.mimeType = format.mime;
+
+                try {
+                    mediaRecorder = new MediaRecorder(stream, options);
+                } catch (e) {
+                    mediaRecorder = new MediaRecorder(stream);
+                }
+
+                var actualMime = mediaRecorder.mimeType || (format ? format.mime : '');
+                currentFormat = resolveActualFormat(actualMime, format);
+
+                preview.srcObject = stream;
+                preview.hidden = false;
+                preview.muted = true;
+                var playPromise = preview.play();
+                if (playPromise && playPromise.catch) playPromise.catch(function () {});
+
+                recordedChunks = [];
+                recStartTs = performance.now();
+
+                mediaRecorder.ondataavailable = function (event) {
+                    if (event.data && event.data.size > 0) recordedChunks.push(event.data);
+                };
+                mediaRecorder.onerror = function (event) {
+                    var msg = event && event.error ? (event.error.message || event.error.name) : 'неизвестная ошибка';
+                    console.error('Ошибка MediaRecorder:', event);
+                    stopHandled = true;
+                    recordedChunks = [];
+                    stopTimer();
+                    cleanupStream();
+                    mediaRecorder = null;
+                    updateStatus('ошибка записи: ' + msg + ' — можно попробовать снова');
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                };
+                mediaRecorder.onstop = handleStopped;
+
+                // Если пользователь остановил показ через панель браузера — завершаем запись сами
+                var onTrackEnded = function () {
+                    if (mediaRecorder && mediaRecorder.state !== 'inactive') stopRecording();
+                };
+                var tracks = stream.getTracks();
+                tracks.forEach(function (t) { t.addEventListener('ended', onTrackEnded); });
+                removeTrackListeners = function () {
+                    tracks.forEach(function (t) { t.removeEventListener('ended', onTrackEnded); });
+                };
+
+                mediaRecorder.start(1000);
+
+                starting = false;
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                formatInfo.textContent = 'Формат: ' + currentFormat.label + (hasAudio ? '' : ' · без звука');
+                updateStatus('идёт запись… 00:00');
+                recTimer = setInterval(function () {
+                    updateStatus('идёт запись… ' + fmtTime((performance.now() - recStartTs) / 1000));
+                }, 500);
+            } catch (err) {
+                console.error('Ошибка при запуске записи:', err);
+                stopTimer();
+                cleanupStream();
+                mediaRecorder = null;
+                starting = false;
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+                updateStatus('ошибка: ' + (err && err.message ? err.message : err));
             }
         }
+
+        startBtn.addEventListener('click', startRecording);
+        stopBtn.addEventListener('click', stopRecording);
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || typeof MediaRecorder === 'undefined') {
+            updateStatus('ваш браузер не поддерживает запись экрана');
+            startBtn.disabled = true;
+        } else {
+            var anySupported = false;
+            var all = AUDIO_CANDIDATES.concat(VIDEO_ONLY_CANDIDATES);
+            for (var i = 0; i < all.length; i++) {
+                try { if (MediaRecorder.isTypeSupported(all[i].mime)) { anySupported = true; break; } } catch (e) { /* ignore */ }
+            }
+            if (anySupported) {
+                formatInfo.textContent = 'Формат: MP4 (H.264/AAC), если поддерживается браузером, иначе WebM';
+            }
+        }
+    })();
     </script>
 </body>
 </html>
