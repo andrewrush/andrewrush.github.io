@@ -8,9 +8,9 @@
 ```text
 index.html                  # главная страница-портфолио
 .nojekyll                   # отключение обработки Jekyll (файлы отдаются как есть)
-assets/previews/            # 60 слайдов 640×400 (JPEG, ~1,54 МБ всего) для слайдшоу в карточках index.html
+assets/previews/            # 62 слайда 640×400 (JPEG, ~1,69 МБ всего) для слайдшоу в карточках index.html
   <base>.jpg, <base>-2.jpg  # 24 карточки: 2–5 слайдов на карточку (первый слайд — <base>.jpg)
-  project-*.jpg             # 33 слайда 12 проектов
+  project-*.jpg             # 35 слайдов 12 проектов
   tool-*.jpg                # 13 слайдов 6 браузерных инструментов
   game-*.jpg                # 11 слайдов 5 игр и экспериментов
   deepseek-editor*.jpg      # 3 слайда DeepSeek Export Editor
@@ -34,7 +34,7 @@ deepseek-editor/            # DeepSeek Export Editor (автономный singl
 
 ## Слайдшоу в карточках
 
-Каждая из 24 карточек `index.html` содержит мини-слайдшоу 16:10 из 2–5 слайдов — всего 60 изображений `640×400` (JPEG q87, `width`/`height`, `loading="lazy"` в разметке; при появлении карточки на экране JS переводит их в `eager`), ~1,54 МБ. Слайд кликабелен и ведёт туда же, куда заголовок карточки; `alt` описывает то, что видно на конкретном слайде.
+Каждая из 24 карточек `index.html` содержит мини-слайдшоу 16:10 из 2–5 слайдов — всего 62 изображения `640×400` (JPEG q87, `width`/`height`, `loading="lazy"` в разметке; при появлении карточки на экране JS переводит их в `eager`), ~1,69 МБ. Слайд кликабелен и ведёт туда же, куда заголовок карточки; `alt` описывает то, что видно на конкретном слайде.
 
 Как работает (CSS + vanilla JS встроены в `index.html`, без зависимостей):
 - автопрокрутка по кругу каждые ~4,2 с; старты карточек разнесены (stagger 380 мс), чтобы слайды не листались одновременно;
@@ -45,9 +45,9 @@ deepseek-editor/            # DeepSeek Export Editor (автономный singl
 - без JS виден первый слайд-ссылка (стрелки и точки скрыты до инициализации).
 
 Состав слайдов (`<base>.jpg` — первый слайд, далее `<base>-2.jpg`, …):
-- **Реальные скриншоты** (headless Chrome, живые демо и локальные страницы): `project-hybrid-video-converter` (4: настройки и прогресс 100%, загрузка файла, параметры конвертации, готовый `output.mp4`), `project-wasm-video-player` (3: LIVE-транскод с плашкой «LIVE · чанк 2/3», панель «Конвертер и инструменты» с чипами движков и настройками, результат GPU-конвертации MP4), `project-bee-swarm-sim` (2), `project-thermo-ising-termux` (4: решётка 32×32 при T=1.50, 64×64 при T=1.70, разупорядоченная решётка выше Tc, график конечномерного скейлинга из репо), `project-spherepack-embed` (5: каркасные сферы, закрашенные сферы, кроп, график границ из репо, бенчмарк сжатия из репо), `tool-advanced-calculator` (3: научный, основной, переменные), `tool-timer-stopwatch` (2: таймер, секундомер с кругами), `tool-calculator` (2: тёмное табло с выражением `128×42+7` и с результатом `5383`), `tool-markdown-editor`, `tool-todo-list` (по 2), `game-snake` (3), `game-tetris` (2: счёт 600 и 1700), `game-minesweeper` (2: партия и победное поле), `game-soft-body` (2), `deepseek-editor` (3: чат с C++-кодом, чат «Оптимизация рендера на Canvas», состояние после удаления чата; только синтетический ZIP `ds_demo_export.zip` с выдуманными чатами, не реальные экспорты).
+- **Реальные скриншоты** (headless Chrome, живые демо и локальные страницы): `project-cpp-file-transfer` (слайд 3 из 3: окна conhost на Windows 10 — PUT файла 32 МиБ с прогресс-баром 51% `16.32 MiB / 32.00 MiB  7.25 MiB/s`, завершённые PUT и GET со 100%, остановка сервера по Ctrl+C (`Server stopped.`), совпадающие MD5 трёх файлов; слайды 1–2 — концептуальная обложка и кроп), `project-hybrid-video-converter` (4: настройки и прогресс 100%, загрузка файла, параметры конвертации, готовый `output.mp4`), `project-wasm-video-player` (3: LIVE-транскод с плашкой «LIVE · чанк 2/3», панель «Конвертер и инструменты» с чипами движков и настройками, результат GPU-конвертации MP4), `project-bee-swarm-sim` (2), `project-thermo-ising-termux` (4: решётка 32×32 при T=1.50, 64×64 при T=1.70, разупорядоченная решётка выше Tc, график конечномерного скейлинга из репо), `project-spherepack-embed` (5: каркасные сферы, закрашенные сферы, кроп, график границ из репо, бенчмарк сжатия из репо), `tool-advanced-calculator` (3: научный, основной, переменные), `tool-timer-stopwatch` (2: таймер, секундомер с кругами), `tool-calculator` (2: тёмное табло с выражением `128×42+7` и с результатом `5383`), `tool-markdown-editor`, `tool-todo-list` (по 2), `game-snake` (3), `game-tetris` (2: счёт 600 и 1700), `game-minesweeper` (2: партия и победное поле), `game-soft-body` (2), `deepseek-editor` (3: чат с C++-кодом, чат «Оптимизация рендера на Canvas», состояние после удаления чата; только синтетический ZIP `ds_demo_export.zip` с выдуманными чатами, не реальные экспорты).
 - **Ассеты из репозиториев**: `project-ramsey-net` (3: `assets/fraud_ring_30.png`, `assets/fraud_ring_50.png`, кроп клики; вписаны в 16:10 на тёмный фон `#0d1117`), а также графики/картинки в слайдах `thermo-ising-termux` и `spherepack-embed`.
-- **Концептуальные обложки** (собственные SVG → PNG 1280×800 → JPEG 640×400, тёмный градиент, логотип `ar`, заголовок, стек и мини-схема): `project-cpp-file-transfer`, `project-payment-processing-service`, `project-bt-proxy`, `project-portal-arena`, `project-lattice-guard`, `project-codeopt`, `tool-advanced-image-editor`, `game-screen-recorder` (в headless Chrome запись экрана не стартует) — у каждой обложка + крупный кроп деталей (2 слайда).
+- **Концептуальные обложки** (собственные SVG → PNG 1280×800 → JPEG 640×400, тёмный градиент, логотип `ar`, заголовок, стек и мини-схема): `project-cpp-file-transfer`, `project-payment-processing-service`, `project-bt-proxy`, `project-portal-arena`, `project-lattice-guard`, `project-codeopt`, `tool-advanced-image-editor`, `game-screen-recorder` (в headless Chrome запись экрана не стартует) — у каждой обложка + крупный кроп деталей (2 слайда; у `project-cpp-file-transfer` добавлен третий слайд — реальный терминал, см. выше).
 
 ## Статусы проектов в карточках
 
